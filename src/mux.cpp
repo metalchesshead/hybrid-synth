@@ -25,7 +25,12 @@ digitalWrite(1, HIGH); //CV_INH
 digitalWrite(2, HIGH); //A
 digitalWrite(3, LOW); //B
 digitalWrite(4, LOW); //C
+if (lfodestbuff ==2){
+    Serial.println(dacData);
+    dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 0); //vcf1_cv
+}else {
 dacWrite1(1000 + 1.5*muxB0, 0); //vcf1_cv
+}
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
 muxA1 = analogRead(17);
@@ -42,7 +47,7 @@ dacWrite1(muxB1 * 4, 0); //res1+cv
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
 muxA2 = analogRead(17);
-// muxB0 = analogRead(20);
+muxB2 = digitalRead(22);
 muxC2 = analogRead(16); //vco_tune
 delayMicroseconds(5);
 
@@ -113,7 +118,9 @@ if ((muxA0> A0old+15) || muxA0<A0old-15) {
     timethngy = millis();
     ismoving = true;
     if (movebuff ==0){
-        oledClearDMA();
+		while (!oledClearDMA())
+		{
+		}
         movebuff = 1;
     }
     
@@ -130,7 +137,9 @@ if ((muxA1> A1old+15) || muxA1<A1old-15) {
     timethngy = millis();
     ismoving = true;
     if (movebuff ==0){
-        oledClearDMA();
+		while (!oledClearDMA())
+		{
+		}
         movebuff = 1;
     }
     
@@ -147,8 +156,10 @@ if ((muxA2> A2old+15) || muxA2<A2old-15) {
     timethngy = millis();
     ismoving = true;
     if (movebuff ==0){
-        oledClearDMA();
-        movebuff = 1;
+		while (!oledClearDMA())
+		{
+		}        
+		movebuff = 1;
     }
     
     sprintf(bufferthing, "%4d", muxA2);
@@ -164,7 +175,9 @@ if ((muxA3> A3old+15) || muxA3<A3old-15) {
     timethngy = millis();
     ismoving = true;
     if (movebuff ==0){
-        oledClearDMA();
+		while (!oledClearDMA())
+		{
+		}
         movebuff = 1;
     }
     
@@ -181,7 +194,9 @@ if ((muxB0> B0old+15) || muxB0<B0old-15) {
     timethngy = millis();
     ismoving = true;
     if (movebuff ==0){
-        oledClearDMA();
+		while (!oledClearDMA())
+		{
+		}
         movebuff = 1;
     }
     
@@ -199,7 +214,9 @@ if ((muxB1> B1old+15) || muxB1<B1old-15) {
     timethngy = millis();
     ismoving = true;
     if (movebuff ==0){
-        oledClearDMA();
+		while (!oledClearDMA())
+		{
+		}
         movebuff = 1;
     }
     
@@ -217,7 +234,9 @@ if ((muxC0> C0old+15) || muxC0<C0old-15) {
     timethngy = millis();
     ismoving = true;
     if (movebuff ==0){
-        oledClearDMA();
+		while (!oledClearDMA())
+		{
+		}
         movebuff = 1;
     }
     
@@ -251,7 +270,9 @@ if ((muxC2> C2old+15) || muxC2<C2old-15) {
     timethngy = millis();
     ismoving = true;
     if (movebuff ==0){
-        oledClearDMA();
+		while (!oledClearDMA())
+		{
+		}
         movebuff = 1;
     }
     
@@ -269,7 +290,9 @@ if ((muxC3> C3old+15) || muxC3<C3old-15) {
     timethngy = millis();
     ismoving = true;
     if (movebuff ==0){
-        oledClearDMA();
+		while (!oledClearDMA())
+		{
+		}
         movebuff = 1;
     }
     

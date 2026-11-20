@@ -8,6 +8,12 @@ bool ismoving;
 // #define SCREEN_WIDTH 128
 // #define SCREEN_HEIGHT 64
 // #define OLED_RESET -1
+#define OLED_WIDTH 128
+#define OLED_HEIGHT 32
+#define OLED_PAGES 4
+#define OLED_BUFFER_SIZE 512
+
+DMAMEM uint8_t oledBuffer[OLED_BUFFER_SIZE];
 
 
 #define OLED_ADDR 0x3C
@@ -17,6 +23,7 @@ DMAMEM uint32_t dmaText[MAX_STRING_LENGTH * 6];
 #define DMA_MAX_WORDS 160
 DMAMEM uint32_t dmaWords[DMA_MAX_WORDS];
 DMAChannel dma;
+bool dmcomplete;
 
   static const uint8_t FONTS[][CHARS_COLS_LENGTH] PROGMEM = {
     { 0x00, 0x00, 0x00, 0x00, 0x00 }, // 20 space
@@ -133,11 +140,169 @@ DMAMEM uint32_t dmaGlyph[6];
 // --------------------------------------------------
 // OLED initialization using normal I2C
 // --------------------------------------------------
+enum DMA_I2C_STATE {
+    I2C_IDLE,
+    I2C_TRANSFER,
+    I2C_WAIT_STOP
+};
+
+static DMA_I2C_STATE i2cState = I2C_IDLE;
+
+static uint32_t i2cTimeout = 0;
+static bool i2cFailed = false;
+bool dmaI2CWrite(uint8_t control,
+                 const uint8_t *data,
+                 uint16_t length)
+{
+    if (i2cState != I2C_IDLE)
+        return false;
+
+    if (data == nullptr || length + 3 > DMA_MAX_WORDS)
+        return false;
+
+    uint16_t words = length + 3;
+
+    // Build DMA transaction
+    dmaWords[0] = 0x0400 | (OLED_ADDR << 1);
+    dmaWords[1] = control;
+
+    for (uint16_t i = 0; i < length; i++)
+        dmaWords[i + 2] = data[i];
+
+    dmaWords[words - 1] = 0x0200;
+
+    arm_dcache_flush(
+        dmaWords,
+        words * sizeof(uint32_t)
+    );
+
+    // Prepare I2C
+    LPI2C1_MDER = 0;
+
+    LPI2C1_MCR |= LPI2C_MCR_RTF | LPI2C_MCR_RRF;
+
+    LPI2C1_MSR = 0x1F00;
+
+    LPI2C1_MFCR = 0;
+
+    // Configure DMA
+    dma.disable();
+
+    dma.sourceBuffer(
+        dmaWords,
+        words * sizeof(uint32_t)
+    );
+
+    dma.destination(
+        (volatile uint32_t&)LPI2C1_MTDR
+    );
+
+    dma.transferSize(4);
+
+    dma.triggerAtHardwareEvent(DMAMUX_SOURCE_LPI2C1);
+
+    dma.clearComplete();
+    dma.clearError();
+
+    // Start transfer
+    dma.enable();
+
+    LPI2C1_MDER = LPI2C_MDER_TDDE;
+
+    i2cTimeout = micros();
+    i2cFailed = false;
+
+    i2cState = I2C_TRANSFER;
+
+    return true;
+}
+DMA_RESULT dmaI2CComplete()
+{
+    if (i2cState == I2C_IDLE)
+        return i2cFailed ? DMA_ERROR : DMA_IDLE;
+
+    // Timeout
+    if (micros() - i2cTimeout > 200000)
+    {
+        LPI2C1_MDER = 0;
+
+        dma.disable();
+
+        i2cState = I2C_IDLE;
+        i2cFailed = true;
+
+        return DMA_ERROR;
+    }
+
+    // DMA error
+    if (dma.error())
+    {
+        LPI2C1_MDER = 0;
+
+        dma.disable();
+
+        i2cState = I2C_IDLE;
+        i2cFailed = true;
+
+        return DMA_ERROR;
+    }
+
+    // STATE 1: WAIT FOR DMA
+    if (i2cState == I2C_TRANSFER)
+    {
+        if (!dma.complete())
+            return DMA_BUSY;
+
+        LPI2C1_MDER = 0;
+
+        i2cState = I2C_WAIT_STOP;
+
+        return DMA_BUSY;
+    }
+
+    // STATE 2: WAIT FOR I2C STOP
+    if (i2cState == I2C_WAIT_STOP)
+    {
+        if (LPI2C1_MSR & LPI2C_MSR_MBF)
+            return DMA_BUSY;
+
+        dma.disable();
+
+        // Check for NACK
+        if (LPI2C1_MSR & LPI2C_MSR_NDF)
+        {
+            LPI2C1_MSR = LPI2C_MSR_NDF;
+
+            i2cState = I2C_IDLE;
+            i2cFailed = true;
+
+            return DMA_ERROR;
+        }
+
+        i2cState = I2C_IDLE;
+        i2cFailed = false;
+
+        return DMA_COMPLETE;
+    }
+
+    return DMA_BUSY;
+}
+
+bool waitForDMA()
+{
+    DMA_RESULT result;
+
+    do {
+        result = dmaI2CComplete();
+    } while (result == DMA_BUSY);
+
+    return result == DMA_COMPLETE || result == DMA_IDLE;
+}
+
 bool dmaPrint(const char *str, uint8_t column, uint8_t page)
 {
     const uint16_t MAX_CHARS = 21;
-
-    uint8_t textData[MAX_CHARS * 6];
+    static uint8_t textData[MAX_CHARS * 6];
 
     uint16_t count = 0;
 
@@ -145,15 +310,14 @@ bool dmaPrint(const char *str, uint8_t column, uint8_t page)
     {
         uint8_t c = (uint8_t)*str++;
 
-        if (c < 0x20 || c > 0x7F)
+        if (c < 0x20 || c > 0x7E)
             c = '?';
 
         uint8_t index = c - 0x20;
 
         for (uint8_t i = 0; i < 5; i++)
         {
-            textData[count++] =
-                pgm_read_byte(&FONTS[index][i]);
+            textData[count++] = pgm_read_byte(&FONTS[index][i]);
         }
 
         textData[count++] = 0x00;
@@ -165,7 +329,6 @@ bool dmaPrint(const char *str, uint8_t column, uint8_t page)
     if (column + count > 128 || page > 3)
         return false;
 
-    // Set display position using DMA
     uint8_t address[] = {
         0x21,
         column,
@@ -178,176 +341,236 @@ bool dmaPrint(const char *str, uint8_t column, uint8_t page)
     if (!dmaI2CWrite(0x00, address, sizeof(address)))
         return false;
 
-    // Send entire string using DMA
-    return dmaI2CWrite(0x40, textData, count);
-}
-bool dmaI2CWrite(uint8_t control,
-                 const uint8_t *data,
-                 uint16_t length)
+    while (dmaI2CComplete() == DMA_BUSY)
+    {
+    }
+
+    if (dmaI2CComplete() == DMA_ERROR)
+        return false;
+
+    if (!dmaI2CWrite(0x40, textData, count))
+        return false;
+
+    while (dmaI2CComplete() == DMA_BUSY)
+    {
+    }
+
+    return dmaI2CComplete() != DMA_ERROR;
+}bool drawPixelDMA(uint8_t x, uint8_t y, bool color)
 {
-    uint16_t words = length + 3;
-
-    if (words > DMA_MAX_WORDS)
+    if (x >= OLED_WIDTH || y >= OLED_HEIGHT)
         return false;
 
-    // Build complete LPI2C transaction
-    dmaWords[0] = 0x0400 | (OLED_ADDR << 1); // START + address
-    dmaWords[1] = control;                   // SSD1306 control byte
+    uint16_t index = x + (y / 8) * OLED_WIDTH;
 
-    for (uint16_t i = 0; i < length; i++)
-        dmaWords[i + 2] = data[i];
+    uint8_t mask = 1 << (y % 8);
 
-    dmaWords[words - 1] = 0x0200;            // STOP
-
-    arm_dcache_flush(dmaWords, words * sizeof(uint32_t));
-
-    // Prepare LPI2C
-    LPI2C1_MDER = 0;
-
-    LPI2C1_MCR |= LPI2C_MCR_RTF | LPI2C_MCR_RRF;
-
-    LPI2C1_MSR = 0x1F00;
-
-    LPI2C1_MFCR = 0;
-
-    // Configure DMA
-    dma.sourceBuffer(dmaWords, words * sizeof(uint32_t));
-
-    dma.destination(
-        (volatile uint32_t&)LPI2C1_MTDR
-    );
-
-    dma.transferSize(4);
-
-    dma.triggerAtHardwareEvent(DMAMUX_SOURCE_LPI2C1);
-
-    dma.clearComplete();
-    dma.clearError();
-
-    // DMA sends the entire transaction
-    dma.enable();
-
-    LPI2C1_MDER = LPI2C_MDER_TDDE;
-
-    uint32_t timeout = micros();
-
-    while (!dma.complete() && !dma.error())
-    {
-        if (micros() - timeout > 200000)
-        {
-            LPI2C1_MDER = 0;
-            dma.disable();
-            return false;
-        }
-    }
-
-    LPI2C1_MDER = 0;
-
-    if (dma.error())
-    {
-        dma.disable();
-        return false;
-    }
-
-    // Wait until STOP has actually completed
-    timeout = micros();
-
-    while (LPI2C1_MSR & LPI2C_MSR_MBF)
-    {
-        if (micros() - timeout > 200000)
-        {
-            dma.disable();
-            return false;
-        }
-    }
-
-    dma.disable();
-
-    // Check for I2C NACK
-    if (LPI2C1_MSR & LPI2C_MSR_NDF)
-    {
-        LPI2C1_MSR = LPI2C_MSR_NDF;
-        return false;
-    }
+    if (color)
+        oledBuffer[index] |= mask;
+    else
+        oledBuffer[index] &= ~mask;
 
     return true;
 }
-bool drawPixelDMA(uint8_t x, uint8_t y, bool color = true)
+enum FRAME_STATE {
+    FRAME_IDLE,
+    FRAME_ADDRESS,
+    FRAME_DATA
+};
+
+static FRAME_STATE frameState = FRAME_IDLE;
+static uint8_t framePage = 0;
+
+bool sendFrameDMA()
 {
-    if (x >= 128 || y >= 32)
+    if (frameState != FRAME_IDLE)
         return false;
 
-    uint8_t page = y / 8;
-    uint8_t bit = y % 8;
+    framePage = 0;
 
-    // Set the pixel bit
-    uint8_t pixelData = color ? (1 << bit) : 0;
-
-    // Set display position
-    uint8_t address[] = {
-        0x21, x, x,
-        0x22, page, page
+    uint8_t address[6] = {
+        0x21, 0, 127,
+        0x22, 0, 0
     };
 
-    if (!dmaI2CWrite(0x00, address, sizeof(address)))
+    address[4] = framePage;
+    address[5] = framePage;
+
+    if (!dmaI2CWrite(0x00, address, 6))
         return false;
 
-    // Write pixel data
-    return dmaI2CWrite(0x40, &pixelData, 1);
+    frameState = FRAME_ADDRESS;
+
+    return true;
+}
+bool updateFrameDMA()
+{
+    DMA_RESULT result;
+
+    switch (frameState)
+    {
+        case FRAME_IDLE:
+            return false;
+
+        case FRAME_ADDRESS:
+
+            result = dmaI2CComplete();
+
+            if (result == DMA_BUSY)
+                return false;
+
+            if (result != DMA_COMPLETE)
+            {
+                frameState = FRAME_IDLE;
+                return false;
+            }
+
+            if (!dmaI2CWrite(
+                0x40,
+                &oledBuffer[framePage * 128],
+                128))
+            {
+                frameState = FRAME_IDLE;
+                return false;
+            }
+
+            frameState = FRAME_DATA;
+
+            return false;
+
+        case FRAME_DATA:
+
+            result = dmaI2CComplete();
+
+            if (result == DMA_BUSY)
+                return false;
+
+            if (result != DMA_COMPLETE)
+            {
+                frameState = FRAME_IDLE;
+                return false;
+            }
+
+            framePage++;
+
+            if (framePage >= OLED_PAGES)
+            {
+                frameState = FRAME_IDLE;
+                return true;
+            }
+
+            {
+                uint8_t address[6] = {
+                    0x21, 0, 127,
+                    0x22, framePage, framePage
+                };
+
+                if (!dmaI2CWrite(0x00, address, 6))
+                {
+                    frameState = FRAME_IDLE;
+                    return false;
+                }
+            }
+
+            frameState = FRAME_ADDRESS;
+
+            return false;
+    }
+
+    return false;
 }
 bool oledInitDMA()
 {
     const uint8_t init[] = {
-        0xAE,
-        0xD5, 0x80,
-        0xA8, 0x1F,
-        0xD3, 0x00,
-        0x40,
-        0x8D, 0x14,
-        0x20, 0x00,
-        0xA1,
-        0xC8,
-        0xDA, 0x02,
-        0x81, 0x8F,
-        0xD9, 0xC2,
-        0xDB, 0x40,
-        0xA4,
-        0xA6,
-        0x2E,
-        0xAF
+        0xAE, 0xD5, 0x80, 0xA8, 0x1F,
+        0xD3, 0x00, 0x40, 0x8D, 0x14,
+        0x20, 0x00, 0xA1, 0xC8, 0xDA,
+        0x02, 0x81, 0x8F, 0xD9, 0xC2,
+        0xDB, 0x40, 0xA4, 0xA6, 0x2E, 0xAF
     };
 
-    return dmaI2CWrite(0x00, init, sizeof(init));
-}
+    if (!dmaI2CWrite(0x00, init, sizeof(init)))
+        return false;
 
+    return waitForDMA();
+}
 // --------------------------------------------------
 // Clear OLED using normal I2C
 // --------------------------------------------------
 
 bool oledClearDMA()
 {
-    uint8_t zeros[128] = {0};
+    static uint8_t state = 0;
+    static uint8_t page = 0;
+    static uint8_t zeros[128] = {0};
+    static uint8_t address[6];
 
-    for (uint8_t page = 0; page < 4; page++)
+    DMA_RESULT result = dmaI2CComplete();
+
+    switch (state)
     {
-        uint8_t address[] = {
-            0x21, 0, 127,
-            0x22, page, page
-        };
+        case 0:
+            page = 0;
+            address[0] = 0x21;
+            address[1] = 0;
+            address[2] = 127;
+            address[3] = 0x22;
+            address[4] = 0;
+            address[5] = 0;
 
-        // Set page and column
-        if (!dmaI2CWrite(0x00, address, sizeof(address)))
+            if (!dmaI2CWrite(0x00, address, 6))
+                return false;
+
+            state = 1;
             return false;
 
-        // Clear page using DMA
-        if (!dmaI2CWrite(0x40, zeros, sizeof(zeros)))
+        case 1:
+            if (result == DMA_BUSY)
+                return false;
+
+            if (result != DMA_COMPLETE)
+            {
+                state = 0;
+                return false;
+            }
+
+            if (!dmaI2CWrite(0x40, zeros, 128))
+                return false;
+
+            state = 2;
+            return false;
+
+        case 2:
+            if (result == DMA_BUSY)
+                return false;
+
+            if (result != DMA_COMPLETE)
+            {
+                state = 0;
+                return false;
+            }
+
+            page++;
+
+            if (page >= 4)
+            {
+                state = 0;
+                return true;
+            }
+
+            address[4] = page;
+            address[5] = page;
+
+            if (!dmaI2CWrite(0x00, address, 6))
+                return false;
+
+            state = 1;
             return false;
     }
 
-    return true;
-}
-
-// --------------------------------------------------
+    state = 0;
+    return false;
+}// --------------------------------------------------
 // Set character position using normal I2C
 // --------------------------------------------------
 
@@ -359,113 +582,26 @@ bool oledClearDMA()
 
 bool sendCharacterDMA()
 {
-    // Prepare DMA data
-    for (int i = 0; i < 6; i++)
-    {
-        dmaGlyph[i] = fontH[i];
-    }
+    static const uint8_t character[6] = {
+        0x7F, 0x08, 0x08, 0x08, 0x7F, 0x00
+    };
 
-    arm_dcache_flush(dmaGlyph, sizeof(dmaGlyph));
+    uint8_t address[6] = {
+        0x21, 0, 5,
+        0x22, 0, 0
+    };
 
-    // Disable DMA requests
-    LPI2C1_MDER = 0;
-
-    // Flush FIFOs
-    LPI2C1_MCR |= LPI2C_MCR_RTF | LPI2C_MCR_RRF;
-
-    // Clear status
-    LPI2C1_MSR = 0x1F00;
-
-    // TX/RX watermark = 0
-    LPI2C1_MFCR = 0;
-
-    // Configure DMA
-    dma.sourceBuffer(dmaGlyph, sizeof(dmaGlyph));
-
-    dma.destination(
-        (volatile uint32_t&)LPI2C1_MTDR
-    );
-
-    // Each transfer writes one 32-bit word
-    dma.transferSize(4);
-
-    dma.triggerAtHardwareEvent(DMAMUX_SOURCE_LPI2C1);
-
-    dma.clearComplete();
-    dma.clearError();
-
-    // START + OLED address
-    LPI2C1_MTDR = 0x0400 | (OLED_ADDR << 1);
-
-    uint32_t timeout = micros();
-
-    while (!(LPI2C1_MSR & LPI2C_MSR_TDF))
-    {
-        if (micros() - timeout > 100000)
-            return false;
-    }
-
-    // SSD1306 DATA control byte
-    LPI2C1_MTDR = 0x0040;
-
-    // Enable DMA
-    dma.enable();
-
-    LPI2C1_MDER = LPI2C_MDER_TDDE;
-
-    // Wait for all six DMA transfers
-    timeout = micros();
-
-    while (!dma.complete() && !dma.error())
-    {
-        if (micros() - timeout > 100000)
-        {
-            LPI2C1_MDER = 0;
-            dma.disable();
-            return false;
-        }
-    }
-
-    LPI2C1_MDER = 0;
-
-    if (dma.error())
-    {
-        dma.disable();
+    if (!dmaI2CWrite(0x00, address, 6))
         return false;
-    }
 
-    // Wait for FIFO space
-    timeout = micros();
+    if (!waitForDMA())
+        return false;
 
-    while (!(LPI2C1_MSR & LPI2C_MSR_TDF))
-    {
-        if (micros() - timeout > 100000)
-        {
-            dma.disable();
-            return false;
-        }
-    }
+    if (!dmaI2CWrite(0x40, character, 6))
+        return false;
 
-    // STOP
-    LPI2C1_MTDR = 0x0200;
-
-    // Wait for transaction completion
-    timeout = micros();
-
-    while (LPI2C1_MSR & LPI2C_MSR_MBF)
-    {
-        if (micros() - timeout > 100000)
-        {
-            dma.disable();
-            return false;
-        }
-    }
-
-    dma.disable();
-
-    return true;
-}
-void drawLineDMA(int x0, int y0, int x1, int y1, bool color = true)
+    return waitForDMA();
+}void drawLineDMA(int x0, int y0, int x1, int y1, bool color = true)
 {
     int dx = abs(x1 - x0);
     int dy = abs(y1 - y0);
@@ -512,26 +648,31 @@ void drawLineDMA(int x0, int y0, int x1, int y1, bool color = true)
 //     delay(1000);
 //     display.clearDisplay();
 // }
-    void drawcurrentwave(int16_t lu67[256], int16_t lut[256]) {
-          for (int j = 0; j<256; j++) {
-            
-        int dispwavebuff = 32768-(lu67[j] + lut[j])/2;
-       // int dispwavebuff = 32768-(lu67[j]);
-   // Serial.println(eedata[j]);
-        if (j%2 == 0 &&j>0){
-            drawPixelDMA(j/2, dispwavebuff/1024);
-         // display.drawLine(j, round(dispwavebuff/510), jprev, round(dispwaveprev/510), WHITE);
-//drawLineDMA(j/2, round(dispwavebuff/1024), jprev, round(dispwaveprev/1024));
+int dispwavearr[128];
+void drawcurrentwave(int16_t lu67[256], int16_t lut[256])
+{
+    // Don't modify framebuffer while transmitting
+    if (frameState != FRAME_IDLE)
+        return;
 
-    //display.display();
-    jprev = j/2;
-    dispwaveprev = dispwavebuff;
-    
-  }
- 
-  }
+    memset(oledBuffer, 0, OLED_BUFFER_SIZE);
+
+    for (int x = 0; x < 128; x++)
+    {
+        int j = x * 2;
+
+        int32_t dispwavebuff =
+            32768 - ((int32_t)lu67[j] + (int32_t)lut[j]) / 2;
+
+        int y = dispwavebuff / 1024;
+
+        y = constrain(y, 0, 31);
+
+        drawPixelDMA(x, y, true);
+    }
+
+    sendFrameDMA();
 }
-
 //   void attack() {
 //     display.clearDisplay();
 //     display.setCursor(0, 0);

@@ -17,9 +17,10 @@ void eepromread(int address, int numbers[], int arraySize);
 #ifndef GLOBALS_H
 #define GLOBALS_H
 extern int movebuff;
-
+extern int lfodestbuff;
 extern int note1;
 extern int dacthing;
+extern int dacData;
 inline int muxB0, muxB1, muxB2, muxB3, muxB4, muxB5, muxB6, muxB7;
 inline int muxA0, muxA1, muxA2, muxA3, muxA4, muxA5, muxA6, muxA7;
 extern bool ismoving;

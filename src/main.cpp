@@ -41,10 +41,13 @@ AudioControlSGTL5000     sgtl5000_1;     //xy=241.19998931884766,423.20000457763
 Adafruit_SSD1306 display(DISPLAY_WIDTH, DISPLAY_HEIGHT, &Wire, -1);
 int rotaryAin, rotaryBin;
 int rotaryCount = 0;
+int lfodestbuff;
+int lastbuff= 0;
 
-int lfodestbuff = 0;
+int lfodestbuff_mill, lfodestbuff_mill1, lfodestbuff_mill2;
  int dacData;
  int dacthing;
+int clrdly = 0;
 int i = 0;
 int note1;
 int iprev = 0;
@@ -233,7 +236,7 @@ lu67[j] = uartdata[j];
 
 }
 void loop() {
-
+updateFrameDMA();
   digitalWrite(9, LOW);
   digitalWrite(10, LOW);
      if (muxC6 != rotaryAin){     
@@ -256,47 +259,60 @@ void loop() {
  lfoFreq = rotaryCount;
 
     if (!ismoving) {
+
               if (movebuff ==1) {
-                oledClearDMA();
-                movebuff = 0;
+				  clrdly = millis();
+
+
+	while (!oledClearDMA()) {
+movebuff = 1;
+if (millis() > clrdly+1000) {
+	movebuff = 0;
+	break;
+}
+}
+
+	movebuff = 0;
+
+
+
+		while (dmaI2CComplete() == DMA_BUSY) {
+}
                     if (muxC0<100) {
-drawcurrentwave(lu67, lu67);}
+drawcurrentwave(lu67, lu67);
+}
 
 else if (muxC0>=100 && muxC0<500)
 {
   drawcurrentwave(lu67, lutSaw);
+  
 }
 else if (muxC0>=500 && muxC0 <750) {
-  drawcurrentwave(lu67, lutSqr);
+  ///drawcurrentwave(lu67, lutSqr);
 
 }
 else if (muxC0>=750) {
-  drawcurrentwave(lu67, lutTri);
+  //drawcurrentwave(lu67, lutTri);
 }
                 
               }
   
   }
- // dmatst();
-
-  // for (int i=0; i<256; i++){
-  //   Serial.print(32768-(lu67[i] + lut[i])/2);
-  //   Serial.print(",");
-
-  // }
-  // Serial.println();
-  //   Serial.println("------------------------------");
-// if (ismoving == true){ 
-//   //attack();
-//   returndispbuff +=1;
-// }
-// else {
-//   if (returndispbuff >0) {
-//     //homescreen();
-//     //drawcurrentwave(lu67, lut);
-//     returndispbuff = 0;
-//   }
-// }
+  
+if (muxB2 ==0 && lfodestbuff ==0 && millis() -lfodestbuff_mill2>500) {
+  
+  lfodestbuff = 1;
+  lfodestbuff_mill = millis();
+}
+else if (muxB2 ==0 && lfodestbuff ==1 && millis() -lfodestbuff_mill>500) {
+  lfodestbuff = 2;
+  lfodestbuff_mill1 = millis();
+}
+else if (muxB2==0 && lfodestbuff==2 && millis() -lfodestbuff_mill1>500) {
+   lfodestbuff_mill2 = millis();
+  lfodestbuff =0;
+}
+// lastbuff = lfodestbuff;
   serialstuffs();
   if (muxC1<100) {
 waveform1.amplitude(0);
@@ -309,9 +325,12 @@ waveform1.amplitude(0.9);
    waveform1.frequency(freq1);
 MIDI.read();
 lfo();
-//Serial.println(dacData);
-//dacthing =round(((float)dacData/16384)*note1*14.67);
+if (lfodestbuff == 1){
+dacthing =round(((float)dacData/24576)*note1*14.89+ int(100*(float)muxC2/1023 - 50) +note1*14.89/2);
+}
+else {
 dacthing =round(note1*14.89 + int(100*(float)muxC2/1023 - 50));
+}
 if (muxC0<100) {
 digitalWrite(5, HIGH);
 digitalWrite(8, HIGH);
