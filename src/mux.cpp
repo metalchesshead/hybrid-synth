@@ -1,5 +1,6 @@
 #include "header.h"
 #include "displaystuff.h"
+#include "lut.h"
 #include <Arduino.h>
 int A0old, A1old, A2old, A3old;
 int B0old, B1old, B2old, B3old;
@@ -8,6 +9,9 @@ char bufferthing[4];
 int movebuff;
 int timethngy;
 int clrdly1 = 0;
+static float smoothA0 = 0.0f;
+static int lastShownA0 = -9999;
+static uint32_t lastAnimTick = 0;
 void mux() {
 digitalWrite(1, HIGH); //CV_INH
 digitalWrite(2, LOW); //A
@@ -115,38 +119,27 @@ muxA7 = analogRead(17);
 muxC7 = digitalRead(16);
 delayMicroseconds(5);
 
-if ((muxA0> A0old+15) || muxA0<A0old-15) {
-    ismoving = true;
-    if (movebuff ==0){
+//int wakeThreshold = ismoving ? 12 : 25;
 
-	    if (clrdly1 == 0) {
-            clrdly1 = millis();
-	    }
-if (oledClearDMA() || (millis() > clrdly1+1000)) {
-	
-
-        	movebuff = 1;
-		clrdly1 = 0;
-    sprintf(bufferthing, "%4d", muxA0);
-    //dmaPrint(bufferthing, 0, 0);
-	drawTextBuffer(bufferthing, 0, 0);
-    A0old = muxA0;
-
+//if (abs(muxA0 - A0old) > wakeThreshold) {
+if ((muxA0 > A0old + 15) || (muxA0 < A0old - 15)) {
     timethngy = millis();
-		}
-
-
-
-    }
- 
-
-
+    ismoving = true;
+    A0old = muxA0;
+    sprintf(bufferthing, "%4d", muxA0);
+    drawTextBuffer(bufferthing, 0, 0);
+movebuff = 1;
 
 }
-else if ((movebuff ==1) && (millis() - timethngy >500)) {
+else if (movebuff==1 && millis() - timethngy > 500) {
     ismoving = false;
-
 }
+
+
+
+
+
+
 if ((muxA1> A1old+15) || muxA1<A1old-15) {
     timethngy = millis();
     ismoving = true;

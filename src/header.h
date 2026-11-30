@@ -59,6 +59,8 @@ inline int velocity1= 0;
 inline float freq1  =0.0;
 
 inline float tempamp = 0.0;
+
+extern void drawwave();
                     // target output frequency (Hz)
 
 
