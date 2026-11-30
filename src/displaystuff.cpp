@@ -673,6 +673,39 @@ void drawcurrentwave(int16_t lu67[256], int16_t lut[256])
 
     sendFrameDMA();
 }
+void drawTextBuffer(const char *str, uint8_t column, uint8_t page)
+{
+    // Don't modify framebuffer while transmitting
+    if (frameState != FRAME_IDLE)
+        return;
+
+    if (page >= OLED_PAGES)
+        return;
+
+    memset(oledBuffer, 0, OLED_BUFFER_SIZE);
+
+    while (*str && column + 6 <= OLED_WIDTH)
+    {
+        uint8_t c = (uint8_t)*str++;
+
+        if (c < 0x20 || c > 0x7E)
+            c = '?';
+
+        uint8_t index = c - 0x20;
+        uint16_t base = page * OLED_WIDTH + column;
+
+        for (uint8_t i = 0; i < CHARS_COLS_LENGTH; i++)
+        {
+            oledBuffer[base + i] = pgm_read_byte(&FONTS[index][i]);
+        }
+
+        oledBuffer[base + 5] = 0x00;
+        column += 6;
+    }
+
+    sendFrameDMA();
+}
+
 //   void attack() {
 //     display.clearDisplay();
 //     display.setCursor(0, 0);

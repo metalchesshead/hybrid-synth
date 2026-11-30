@@ -116,27 +116,30 @@ muxC7 = digitalRead(16);
 delayMicroseconds(5);
 
 if ((muxA0> A0old+15) || muxA0<A0old-15) {
-	oledClearDMA();
     ismoving = true;
     if (movebuff ==0){
+
 	    if (clrdly1 == 0) {
             clrdly1 = millis();
 	    }
-if (!oledClearDMA() || (millis() > clrdly1+1000)) {
+if (oledClearDMA() || (millis() > clrdly1+1000)) {
 	
 
         	movebuff = 1;
-		}
+		clrdly1 = 0;
     sprintf(bufferthing, "%4d", muxA0);
-    dmaPrint(bufferthing, 0, 0);
-
-     A0old = muxA0;
+    //dmaPrint(bufferthing, 0, 0);
+	drawTextBuffer(bufferthing, 0, 0);
+    A0old = muxA0;
 
     timethngy = millis();
+		}
+
+
+
     }
-    else {
-clrdly1 = 0;
-    }
+ 
+
 
 
 }
@@ -155,7 +158,8 @@ if ((muxA1> A1old+15) || muxA1<A1old-15) {
     }
     
     sprintf(bufferthing, "%4d", muxA1);
-    dmaPrint(bufferthing, 0, 0);
+    //dmaPrint(bufferthing, 0, 0);
+    drawTextBuffer(bufferthing, 0, 0);
     Serial.println(bufferthing);
      A1old = muxA1;
 }
