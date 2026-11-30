@@ -186,6 +186,54 @@ if(decay == false && ((envelope>=(drive-3) && drive==21*velocity1))){// if we ar
 
 
 }
+void envelopeeF() {
+
+
+       CV0F=muxA4;
+  alpha1F=0.999*cos((1023-CV0F)/795);
+  alpha1F=sqrt(alpha1F);  
+
+//   alphaA1=0.999*cos((1023-CV0)/795);
+//   alphaA1=sqrt(alphaA1);  
+ 
+ // CV1=analogRead(1);      
+ CV1F = muxA5;                // get the release pole location
+  alpha2F=0.999*cos((1023-CV1F)/795);
+  alpha2F=sqrt(alpha2F);  
+  
+//   alphaA2=0.999*cos((1023-CV1)/795);
+//   alphaA2=sqrt(alphaA2); 
+  
+ //CV2=mux2A;                     // get the (integer) sustain level
+ CV2F = round((driveF/1023))*muxA6 + 610;
+  sustainF=CV2F;
+//   sustainA=CV2<<2;
+
+
+
+  //CV3=analogRead(3);                     // get the release pole location (potentially closer to 1.0)
+  CV3F = muxA7;
+  alpha3F=0.99999*cos((1023-CV3F)/795);
+  alpha3F=sqrt(alpha3F);
+
+//   alphaA3=0.99999*cos((1023-CV3)/795);
+//   alphaA3=sqrt(alphaA3);
+envelopeF= ((1.0-alphaF)*driveF+alphaF*envelopeF);
+//dacWrite2(round(2700-envelope));
+if (envelopeF<4.0) {
+  envelopeF = 0.0;
+}
+
+if(decayF == false && ((envelopeF>=(driveF-3) && driveF==2701))){// if we are in attack phase and we've reached envelope >4000 with drive= 4096, we must be at the end of attack phase
+                                                            // so switch to decay...
+      decayF = true;                                         // set decay flag
+      driveF=sustainF;                                  // drive toward sustain level
+      alphaF=alpha2F;                                         // and set 'time constant' alpha2 for decay phase
+      }
+
+
+
+}
 void serialstuffs() {
 
   while (Serial3.available()>=514) {
@@ -260,19 +308,17 @@ updateFrameDMA();
 
     if (!ismoving) {
 
-              if (movebuff ==1) {
-				  clrdly = millis();
+	if (movebuff ==1) {
+	    if (clrdly == 0) {
+            clrdly = millis();
+        } 
 
 
-	while (!oledClearDMA()) {
-movebuff = 1;
-if (millis() > clrdly+1000) {
-	movebuff = 0;
-	break;
-}
-}
+	if (!oledClearDMA() || (millis() > clrdly+1000)) {
 
 	movebuff = 0;
+}
+
 
 
 
@@ -296,6 +342,9 @@ else if (muxC0>=750) {
 }
                 
               }
+else {
+	clrdly = 0;
+}
   
   }
   
@@ -351,7 +400,8 @@ digitalWrite(8, HIGH);
 
 mux();
 envelopee();
-  //   waveform1.amplitude(tempamp);
+envelopeeF();
+Serial.println(envelopeF);
   //  waveform1.frequency(freq1);
 //dacWrite1(dacthing, 0);
 //dacWrite1(430, 1);

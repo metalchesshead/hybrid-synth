@@ -104,7 +104,7 @@ try {
     context.stroke();    //draw the actual line on the canvas
     context.beginPath(); //resets the current drawing path, prevents lines from connecting unintentionally
     context.moveTo(e.offsetX, e.offsetY); //moves the pen to the new end point
-coords.push(Math.trunc(32768 - 65.5*(e.offsetY+20)));
+coords.push(Math.trunc(65535 - 2*65.5*(e.offsetY+20)));
 xsamp.push(e.offsetX);
 //coords[Math.round(e.offsetX)] = Math.round(5000 - 10*(e.offsetY+20);
 //log(e.offsetX);

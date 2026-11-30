@@ -8534,7 +8534,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files no)
+		(in_pos_files yes)
 		(dnp no)
 		(uuid "de3d81d3-2592-4ba0-b362-2b7a981d918f")
 		(property "Reference" "R64"
@@ -8692,7 +8692,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files no)
+		(in_pos_files yes)
 		(dnp no)
 		(uuid "e22a8101-6e6a-4677-92d0-91143943a379")
 		(property "Reference" "R74"

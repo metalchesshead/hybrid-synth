@@ -4520,7 +4520,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files no)
+		(in_pos_files yes)
 		(dnp no)
 		(uuid "1c017725-583b-45dc-84b3-b7787e60e249")
 		(property "Reference" "R88"
@@ -4994,7 +4994,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files no)
+		(in_pos_files yes)
 		(dnp no)
 		(uuid "2f0725ab-7b2a-40d0-9027-cb5276d3a55f")
 		(property "Reference" "R98"

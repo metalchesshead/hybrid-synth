@@ -7,6 +7,7 @@ int C0old, C1old, C2old, C3old;
 char bufferthing[4];
 int movebuff;
 int timethngy;
+int clrdly1 = 0;
 void mux() {
 digitalWrite(1, HIGH); //CV_INH
 digitalWrite(2, LOW); //A
@@ -29,7 +30,7 @@ if (lfodestbuff ==2){
     Serial.println(dacData);
     dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 0); //vcf1_cv
 }else {
-dacWrite1(1000 + 1.5*muxB0, 0); //vcf1_cv
+dacWrite1(0.5*envelopeF + 1.5*muxB0, 0); //vcf1_cv
 }
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -72,7 +73,7 @@ dacWrite1(0, 0);
 dacWrite2(430, 0); //vco1_offset
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
-// muxA0 = analogRead(17);
+muxA4 = analogRead(17);
 // muxB0 = analogRead(20);
 delayMicroseconds(5);
 
@@ -84,7 +85,7 @@ digitalWrite(4, HIGH); //C
 //dacWrite2(430, 0); 
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
-// muxA0 = analogRead(17);
+muxA5 = analogRead(17);
 // muxB0 = analogRead(20);
 delayMicroseconds(5);
 
@@ -96,7 +97,7 @@ digitalWrite(4, HIGH); //C
 //dacWrite2(430, 0); 
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
-// muxA0 = analogRead(17);
+muxA6 = analogRead(17);
 // muxB0 = analogRead(20);
 muxC6 = digitalRead(16);
 delayMicroseconds(5);
@@ -109,25 +110,35 @@ digitalWrite(4, HIGH); //C
 //dacWrite2(430, 0); 
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
-// muxA0 = analogRead(17);
+muxA7 = analogRead(17);
 // muxB0 = analogRead(20);
 muxC7 = digitalRead(16);
 delayMicroseconds(5);
 
 if ((muxA0> A0old+15) || muxA0<A0old-15) {
-    timethngy = millis();
+	oledClearDMA();
     ismoving = true;
     if (movebuff ==0){
-		while (!oledClearDMA())
-		{
+	    if (clrdly1 == 0) {
+            clrdly1 = millis();
+	    }
+if (!oledClearDMA() || (millis() > clrdly1+1000)) {
+	
+
+        	movebuff = 1;
 		}
-        movebuff = 1;
-    }
-    
     sprintf(bufferthing, "%4d", muxA0);
     dmaPrint(bufferthing, 0, 0);
-    Serial.println(bufferthing);
+
      A0old = muxA0;
+
+    timethngy = millis();
+    }
+    else {
+clrdly1 = 0;
+    }
+
+
 }
 else if ((movebuff ==1) && (millis() - timethngy >500)) {
     ismoving = false;

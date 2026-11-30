@@ -4525,7 +4525,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files no)
+		(in_pos_files yes)
 		(dnp no)
 		(uuid "04cdfbbd-b691-4917-be67-25a59ecdba05")
 		(property "Reference" "R128"
@@ -6228,7 +6228,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files no)
+		(in_pos_files yes)
 		(dnp no)
 		(uuid "3f3ad5d8-1326-41c6-b78e-23b1e07399d6")
 		(property "Reference" "R118"
