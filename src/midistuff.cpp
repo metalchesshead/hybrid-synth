@@ -13,7 +13,7 @@ void myNoteOn(byte channel, byte note, byte velocity) {
   
 
   v = v+1;
-   if (v>1){
+   if (v>2){
    
 v = 1;
   }
@@ -39,13 +39,33 @@ v = 1;
     decayF = false;
     break;
 
+    case 2:
+    velocity2 = velocity;
+    note2 = note; //'- 1;
+    //freq1 = 440.00*(pow(2,(((note-12+60.00)-69.00)/12.00)));
+    freq2 = 440.00*(pow(2,(((note-24+60.00)-69.00)/12.00)));
+    //tempamp = 0.9;
+    //Serial.println(round(freq1));
+    //Serial.println(velocity);
+    
+
+
+    //drive=2701;
+drive2=(21*velocity2);
+    alphaB=alpha1; 
+    decay2 = false;
+ /*   driveF=(2701);
+    alphaF=alpha1F; 
+    decayF = false; */
+    break;
+
   }
 }
   
 void myNoteOff(byte channel, byte note, byte velocity) {
     //digitalWrite(2, LOW);
   w = w +1;
-  if (w>1) {
+  if (w>2) {
     w=1;
   }
   switch (w) {
@@ -61,6 +81,19 @@ void myNoteOff(byte channel, byte note, byte velocity) {
     alphaF=alpha3F;      
     
     break;
+
+    case 2:
+    //freq1 = 0;
+        drive2=0;                              // drive towards zero
+    alphaB=alpha3;                         // set 'time constant' alpha3 for release phase
+   
+ /*   tempamp = 0;
+
+        driveF=0;                              // drive towards zero
+    alphaF=alpha3F;   */   
+    
+    break;
+
 
   }
    

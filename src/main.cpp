@@ -21,19 +21,32 @@ MIDI_CREATE_INSTANCE(HardwareSerial, Serial1, MIDI);
 #include <SPI.h>
 #include <SD.h>
 #include <SerialFlash.h>
+#include <Audio.h>
+#include <Wire.h>
+#include <SPI.h>
+#include <SD.h>
+#include <SerialFlash.h>
 
 // GUItool: begin automatically generated code
-AudioSynthNoisePink      pink1;          //xy=192.20000076293945,360.2000026702881
-AudioSynthNoiseWhite     noise1;         //xy=193.20000076293945,317.2000026702881
-AudioSynthWaveform       waveform1;      //xy=219.20000076293945,265.1999702453613
-AudioMixer4              mixer1;         //xy=365.20000076293945,330.20000076293945
-AudioOutputPT8211        pt8211_output;  //xy=529.1999740600586,327.19997215270996
-AudioConnection          patchCord1(pink1, 0, mixer1, 2);
-AudioConnection          patchCord2(noise1, 0, mixer1, 1);
+AudioSynthWaveform       waveform2; //xy=896.5999755859375,893.2000122070312
+AudioSynthWaveform       waveform3; //xy=900.6000289916992,931.2000331878662
+AudioSynthWaveform       waveform1;      //xy=902.5999755859375,839.2000122070312
+AudioSynthWaveform       waveform4; //xy=909.5999755859375,968.2000122070312
+AudioSynthNoisePink      pink1;          //xy=1040.600025177002,1045.200050354004
+AudioSynthNoiseWhite     noise1;         //xy=1041.600025177002,1002.2000503540039
+AudioMixer4              mixer1;         //xy=1048.5999755859375,904.2000122070312
+AudioMixer4              mixer2; //xy=1195.5999755859375,927.3999633789062
+AudioOutputPT8211        pt8211_output;  //xy=1360.599967956543,895.199987411499
+AudioConnection          patchCord1(waveform2, 0, mixer1, 1);
+AudioConnection          patchCord2(waveform3, 0, mixer1, 2);
 AudioConnection          patchCord3(waveform1, 0, mixer1, 0);
-AudioConnection          patchCord4(mixer1, 0, pt8211_output, 0);
-AudioConnection          patchCord5(mixer1, 0, pt8211_output, 1);
-AudioControlSGTL5000     sgtl5000_1;     //xy=241.19998931884766,423.2000045776367
+AudioConnection          patchCord4(waveform4, 0, mixer1, 3);
+AudioConnection          patchCord5(pink1, 0, mixer2, 2);
+AudioConnection          patchCord6(noise1, 0, mixer2, 1);
+AudioConnection          patchCord7(mixer1, 0, mixer2, 0);
+AudioConnection          patchCord8(mixer2, 0, pt8211_output, 0);
+AudioConnection          patchCord9(mixer2, 0, pt8211_output, 1);
+AudioControlSGTL5000     sgtl5000_1;     //xy=1032.6000289916992,1129.1999740600586
 // GUItool: end automatically generated code
 
 #define DISPLAY_WIDTH    128
@@ -47,9 +60,10 @@ int lastbuff= 0;
 int lfodestbuff_mill, lfodestbuff_mill1, lfodestbuff_mill2;
  int dacData;
  int dacthing;
+ int dacthing2;
 int clrdly = 0;
 int i = 0;
-int note1;
+int note1, note2;
 int iprev = 0;
 int returndispbuff = 0;
 // int jprev = 0;
@@ -105,7 +119,9 @@ drawcurrentwave(lu67, lutSaw);
   EEPROM.get(0, lu67);
   waveform1.arbitraryWaveform(lu67, 1000);
   waveform1.begin(WAVEFORM_ARBITRARY);
-
+  waveform2.arbitraryWaveform(lu67, 1000);
+  waveform2.begin(WAVEFORM_ARBITRARY);
+	
 
   MIDI.setHandleNoteOn(myNoteOn);
   MIDI.setHandleNoteOff(myNoteOff);
@@ -157,9 +173,9 @@ void envelopee() {
 //   alphaA2=sqrt(alphaA2); 
   
  //CV2=mux2A;                     // get the (integer) sustain level
- CV2 = round((drive/1023))*muxA2 + 610;
-  sustain=CV2;
-//   sustainA=CV2<<2;
+ sustain = round((drive/1023))*muxA2 + 610;
+sustain2 = round((drive2/1023))*muxA2 + 610;
+ //   sustainA=CV2<<2;
 
 
 
@@ -171,9 +187,15 @@ void envelopee() {
 //   alphaA3=0.99999*cos((1023-CV3)/795);
 //   alphaA3=sqrt(alphaA3);
 envelope= ((1.0-alpha)*drive+alpha*envelope);
+envelope2= ((1.0-alphaB)*drive2+alphaB*envelope2);
+
+
 //dacWrite2(round(2700-envelope));
 if (envelope<4.0) {
   envelope = 0.0;
+}
+if (envelope2<4.0) {
+  envelope2 = 0.0;
 }
 
 if(decay == false && ((envelope>=(drive-3) && drive==21*velocity1))){// if we are in attack phase and we've reached envelope >4000 with drive= 4096, we must be at the end of attack phase
@@ -182,10 +204,16 @@ if(decay == false && ((envelope>=(drive-3) && drive==21*velocity1))){// if we ar
       drive=sustain;                                  // drive toward sustain level
       alpha=alpha2;                                         // and set 'time constant' alpha2 for decay phase
       }
-
+if(decay2 == false && ((envelope2>=(drive2-3) && drive2==21*velocity2))){// if we are in attack phase and we've reached envelope >4000 with drive= 4096, we must be at the end of attack phase
+                                                            // so switch to decay...
+      decay2 = true;                                         // set decay flag
+      drive2=sustain2;                                  // drive toward sustain level
+      alphaB=alpha2;                                         // and set 'time constant' alpha2 for decay phase
+      }
 
 
 }
+
 void envelopeeF() {
 
 
@@ -231,9 +259,8 @@ if(decayF == false && ((envelopeF>=(driveF-3) && driveF==2701))){// if we are in
       alphaF=alpha2F;                                         // and set 'time constant' alpha2 for decay phase
       }
 
-
-
 }
+
 void serialstuffs() {
 
   while (Serial3.available()>=514) {
@@ -274,14 +301,16 @@ lu67[j] = uartdata[j];
 
   }
   EEPROM.put(0, lu67);
-    waveform1.arbitraryWaveform(lu67, 1000);
+  waveform1.arbitraryWaveform(lu67, 1000);
   waveform1.begin(WAVEFORM_ARBITRARY);
+  waveform2.arbitraryWaveform(lu67, 1000);
+  waveform2.begin(WAVEFORM_ARBITRARY);
+
   //eepromwrite(0, eedata, 256);
   iprev = 0;
   oledClearDMA();
   drawcurrentwave(lu67, lutSaw);
 }  
-
 }
 void loop() {
 updateFrameDMA();
@@ -365,20 +394,28 @@ else if (muxB2==0 && lfodestbuff==2 && millis() -lfodestbuff_mill1>500) {
   serialstuffs();
   if (muxC1<100) {
 waveform1.amplitude(0);
+waveform2.amplitude(0);
 
 }
 else {
 waveform1.amplitude(0.9);
+waveform2.amplitude(0.9);
 }
       
    waveform1.frequency(freq1);
+   waveform2.frequency(freq2);
 MIDI.read();
+   MIDI.read();
 lfo();
+
 if (lfodestbuff == 1){
 dacthing =round(((float)dacData/24576)*note1*14.89+ int(100*(float)muxC2/1023 - 50) +note1*14.89/2);
+dacthing2 =round(((float)dacData/24576)*note2*14.89+ int(100*(float)muxC2/1023 - 50) +note2*14.89/2);
+
 }
 else {
 dacthing =round(note1*14.89 + int(100*(float)muxC2/1023 - 50));
+dacthing2 =round(note2*14.89 + int(100*(float)muxC2/1023 - 50));
 }
 if (muxC0<100) {
 digitalWrite(5, HIGH);
@@ -401,7 +438,7 @@ digitalWrite(8, HIGH);
 mux();
 envelopee();
 envelopeeF();
-Serial.println(envelopeF);
+Serial.println(envelope2);
   //  waveform1.frequency(freq1);
 //dacWrite1(dacthing, 0);
 //dacWrite1(430, 1);

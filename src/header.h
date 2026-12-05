@@ -19,7 +19,8 @@ void eepromread(int address, int numbers[], int arraySize);
 extern int movebuff;
 extern int lfodestbuff;
 extern int note1;
-extern int dacthing;
+extern int note2;
+extern int dacthing, dacthing2;
 extern int dacData;
 inline int muxB0, muxB1, muxB2, muxB3, muxB4, muxB5, muxB6, muxB7;
 inline int muxA0, muxA1, muxA2, muxA3, muxA4, muxA5, muxA6, muxA7;
@@ -27,16 +28,18 @@ extern bool ismoving;
 
 inline int muxC0, muxC1, muxC2, muxC3, muxC4, muxC5, muxC6, muxC7;
 
-inline int sustain =0;
+inline int sustain, sustain2;
 inline int sustainF =0;
 
 inline float envelope = 0.0;
+inline float envelope2 = 0.0;
 inline float CV0 = 0.0;       // result of reads from potentiometers (yes - it will only be an int, but helps with the casting!)
 inline float CV1 = 0.0;
 inline int CV2 = 0;
 inline float CV3 = 0.0;
 inline float alpha=0.7;
-inline int drive = 0;
+inline float alphaB=0.7;
+inline int drive, drive2; 
 inline double alpha1=0.9;  // initial value for attack
 inline double alpha2=0.9;  // initial value for decay
 inline double alpha3=0.95; // initial value for release
@@ -53,10 +56,10 @@ inline double alpha2F=0.9;  // initial value for decay
 inline double alpha3F=0.95; // initial value for release
 
 
-inline boolean decay = false;
+inline boolean decay, decay2 = false;
 inline boolean decayF = false;
-inline int velocity1= 0;
-inline float freq1  =0.0;
+inline int velocity1, velocity2;
+inline float freq1, freq2;
 
 inline float tempamp = 0.0;
 

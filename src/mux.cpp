@@ -36,6 +36,7 @@ if (lfodestbuff ==2){
 }else {
 dacWrite1(0.5*envelopeF + 1.5*muxB0, 0); //vcf1_cv
 }
+dacWrite2(dacthing2, 0); //vco2_cv
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
 muxA1 = analogRead(17);
@@ -73,7 +74,7 @@ digitalWrite(1, HIGH); //CV_INH
 digitalWrite(2, LOW); //A
 digitalWrite(3, LOW); //B
 digitalWrite(4, HIGH); //C
-dacWrite1(0, 0);
+dacWrite1(2700 - envelope2, 0); //vca2cv???
 dacWrite2(430, 0); //vco1_offset
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -85,7 +86,13 @@ digitalWrite(1, HIGH); //CV_INH
 digitalWrite(2, HIGH); //A
 digitalWrite(3, LOW); //B
 digitalWrite(4, HIGH); //C
-//dacWrite1(0, 0);
+if (lfodestbuff ==2){
+    Serial.println(dacData);
+    dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 0); //vcf1_cv
+}else {
+dacWrite1(0.5*envelopeF + 1.5*muxB0, 0); //vcf1_cv
+}
+dacWrite2(434, 0); //vco_2 offset??
 //dacWrite2(430, 0); 
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -122,7 +129,7 @@ delayMicroseconds(5);
 //int wakeThreshold = ismoving ? 12 : 25;
 
 //if (abs(muxA0 - A0old) > wakeThreshold) {
-if ((muxA0 > A0old + 15) || (muxA0 < A0old - 15)) {
+if ((muxA0 > A0old + 5) || (muxA0 < A0old - 5)) {
     timethngy = millis();
     ismoving = true;
     A0old = muxA0;

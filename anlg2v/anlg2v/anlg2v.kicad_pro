@@ -804,7 +804,7 @@
         "uuid": "04eb2960-8f78-445d-a23b-963e11173b66"
       }
     ],
-    "used_designators": "U1-39,C1-129,J1-23,R1-128,D1,Brd1,#PWR1-254,Env1_Dest1,PS1,AmpEnv_decay1,AmpEnv_attack1,AmpEnv_release1,AmpEnv_sustain1,Digiosc_Shape1,Env2_sustain1,Digiosc_Tune1,Env2_attack1,SW1-2,SW4-6,SW9-12,Env2_decay1,Env2_release1,LFO_Dest1,LFO_Shape1,VCO_Shape1-2,misc1,VCO_Tune1,NoiseOsc1",
+    "used_designators": "U1-39,C1-129,R1-128,J1-23,#PWR1-254,Brd1,D1,PS1,Env1_Dest1,AmpEnv_attack1,AmpEnv_decay1,AmpEnv_release1,AmpEnv_sustain1,Digiosc_Shape1,Digiosc_Tune1,Env2_sustain1,Env2_attack1,Env2_decay1,SW1-2,SW4-6,SW9-12,Env2_release1,LFO_Dest1,LFO_Shape1,misc1,VCO_Shape1-2,VCO_Tune1,NoiseOsc1",
     "variants": []
   },
   "sheets": [
