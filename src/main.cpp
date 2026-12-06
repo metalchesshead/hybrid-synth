@@ -110,6 +110,9 @@ void setup() {
     // Initialize OLED using DMA
     oledInitDMA();
     oledClearDMA();
+    		while (!oledClearDMA())
+		{
+		}
 drawcurrentwave(lu67, lutSaw);
  //dmaPrint("HELLO WORLD", 0, 0);
   AudioMemory(20);
@@ -438,10 +441,10 @@ dacthing4 =round(((float)dacData/24576)*note4*14.89+ int(100*(float)muxC2/1023 -
 
 }
 else {
-dacthing =round(note1*14.89 + int(100*(float)muxC2/1023 - 50));
-dacthing2 =round(note2*14.89 + int(100*(float)muxC2/1023 - 50));
-dacthing3 =round(note3*14.89 + int(100*(float)muxC2/1023 - 50));
-dacthing4 =round(note4*14.89 + int(100*(float)muxC2/1023 - 50));
+dacthing =round(note1*15 + int(100*(float)muxC2/1023 - 50));
+dacthing2 =round(note2*15.5 + int(100*(float)muxC2/1023 - 50));
+dacthing3 =round(note3*14.83 + int(100*(float)muxC2/1023 - 50) + 2);
+dacthing4 =round(note4*14.89 + int(100*(float)muxC2/1023 - 50) + 1);
 }
 if (muxC0<100) {
 digitalWrite(5, HIGH);

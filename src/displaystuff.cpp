@@ -688,8 +688,16 @@ void drawTextBuffer(const char *str, uint8_t column, uint8_t page)
     {
         uint8_t c = (uint8_t)*str++;
 
-        if (c < 0x20 || c > 0x7E)
-            c = '?';
+      //  if ((c < 0x20 || c > 0x7E) && (c!= 0x0D))
+      //      c = '?';
+	if (c == '\n')
+        {
+            page++;
+            column = 0;
+            if (page >= OLED_PAGES)
+                break;
+            continue;
+        }
 
         uint8_t index = c - 0x20;
         uint16_t base = page * OLED_WIDTH + column;

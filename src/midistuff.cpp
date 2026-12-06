@@ -10,15 +10,15 @@ void myNoteOn(byte channel, byte note, byte velocity) {
 int voiceToUse = 0;
 
 // 1. Find the first inactive voice
-if (note1 == 0) voiceToUse = 1;
-else if (note2 == 0) voiceToUse = 2;
-else if (note3 == 0) voiceToUse = 3;
-else if (note4 == 0) voiceToUse = 4;
-else {
+//if (note1 == 0) voiceToUse = 1;
+//else if (note2 == 0) voiceToUse = 2;
+//else if (note3 == 0) voiceToUse = 3;
+//else if (note4 == 0) voiceToUse = 4;
+//else {
   // 2. All 4 voices are held: steal the next voice in round-robin order
-  v = (v % 4) + 1;
-  voiceToUse = v;
-} 
+//  v = (v % 4) + 1;
+//  voiceToUse = v;
+//} 
   //freq = 440.00*(pow(2,((note-69.00)/12.00)));
   
 
@@ -27,7 +27,7 @@ else {
    
 v = 1;
   }
-  switch (voiceToUse) {
+  switch (v) {
     case 1:
     velocity1 = velocity;
     note1 = note; //'- 1;
