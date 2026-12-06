@@ -19,7 +19,10 @@
 <section>
 	<h2>Digital</h2>
 	<p>The Teensy Audio Library was used for the digital oscillators as well as the noise oscillator. More specifically, the "arbitrary waveform" function enables the digital oscillators to take the shape of the custom LUT. A state machine is used for the polyphony, which is implemented as a switch statement. </p>
-	<p>The envelope generator is uses a differential state equation that is a function of a value "alpha" deterimed by the ADSR inputs along with a "drive" value. When a note is pressed the drive is set to an value determined by the sustain and note velocity</p>
+	<p>The envelope generator is a state variable determined by a differential equation that is a function of a value "alpha" deterimed by the ADSR inputs along with a "drive" value. When a note is pressed the drive is set to an value determined by the sustain and note velocity. When the key is released, the drive is set to 0. There two envelope generators inplemented, one is dedicated to the amplitude, the other by default controls the filter, but is able to be set to any destination if it is desired.</p>
+	
+	<p>The low frequency oscillator uses a direct di gital synthesis implementation that is external to the teensy audio library. This is because delays in the microsecond range which has minimal effect on modulation performance, and therefore high performance features of the Teensy Audio Library like DMA are not necessary. The LFO reads values from a lookup table, and the 16 bit values scaled in such a way that modulates the destination by a desirable amount. The phase accumulation is a 32 bit number, where the 8 most significant bits point to the location of the LUT. This enables the index to increment every time the phase accumulation reaches 2^24, the rate at which phase acdumulation counts is determined by thetuning word, which determined by the frequency. When thephase accumulation reaches 2^32, it wraps around back to zero, initiating another cycle of the wave</p>
+
 	</section>
 
 	</body>
