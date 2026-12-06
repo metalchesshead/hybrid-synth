@@ -59,11 +59,10 @@ int lastbuff= 0;
 
 int lfodestbuff_mill, lfodestbuff_mill1, lfodestbuff_mill2;
  int dacData;
- int dacthing;
- int dacthing2;
+ int dacthing, dacthing2, dacthing3, dacthing4;
 int clrdly = 0;
 int i = 0;
-int note1, note2;
+int note1, note2, note3, note4;
 int iprev = 0;
 int returndispbuff = 0;
 // int jprev = 0;
@@ -74,7 +73,7 @@ volatile int phInc, phInc2, phIncLFO;                  // dds phase increment
 volatile unsigned long phAcc, phAcc2, phAccLFO;        // dds phase accumulator
 unsigned long tuningWord, tuningWord2, tuningWordLFO;            // dds tuning word (M)
 float lfoFreq = 0;
-float fOut, fOut2;      
+float fOut, fOut2, fOut3, fOut4;      
 byte tableAddrWidth;
 int rec = '0';
 uint8_t bigserialbuffer[4096];
@@ -173,9 +172,11 @@ void envelopee() {
 //   alphaA2=sqrt(alphaA2); 
   
  //CV2=mux2A;                     // get the (integer) sustain level
- sustain = round((drive/1023))*muxA2 + 610;
+sustain = round((drive/1023))*muxA2 + 610;
 sustain2 = round((drive2/1023))*muxA2 + 610;
- //   sustainA=CV2<<2;
+sustain3 = round((drive3/1023))*muxA2 + 610;
+sustain4 = round((drive4/1023))*muxA2 + 610;
+//   sustainA=CV2<<2;
 
 
 
@@ -188,6 +189,9 @@ sustain2 = round((drive2/1023))*muxA2 + 610;
 //   alphaA3=sqrt(alphaA3);
 envelope= ((1.0-alpha)*drive+alpha*envelope);
 envelope2= ((1.0-alphaB)*drive2+alphaB*envelope2);
+envelope3= ((1.0-alphaC)*drive3+alphaC*envelope3);
+envelope4= ((1.0-alphaD)*drive4+alphaD*envelope4);
+
 
 
 //dacWrite2(round(2700-envelope));
@@ -197,7 +201,12 @@ if (envelope<4.0) {
 if (envelope2<4.0) {
   envelope2 = 0.0;
 }
-
+if (envelope3<4.0) {
+  envelope3 = 0.0;
+}
+if (envelope4<4.0) {
+  envelope4 = 0.0;
+}
 if(decay == false && ((envelope>=(drive-3) && drive==21*velocity1))){// if we are in attack phase and we've reached envelope >4000 with drive= 4096, we must be at the end of attack phase
                                                             // so switch to decay...
       decay = true;                                         // set decay flag
@@ -209,6 +218,18 @@ if(decay2 == false && ((envelope2>=(drive2-3) && drive2==21*velocity2))){// if w
       decay2 = true;                                         // set decay flag
       drive2=sustain2;                                  // drive toward sustain level
       alphaB=alpha2;                                         // and set 'time constant' alpha2 for decay phase
+      }
+if(decay3 == false && ((envelope3>=(drive3-3) && drive3==21*velocity3))){// if we are in attack phase and we've reached envelope >4000 with drive= 4096, we must be at the end of attack phase
+                                                            // so switch to decay...
+      decay3 = true;                                         // set decay flag
+      drive3=sustain3;                                  // drive toward sustain level
+      alphaC=alpha2;                                         // and set 'time constant' alpha2 for decay phase
+      }
+if(decay4 == false && ((envelope4>=(drive4-3) && drive4==21*velocity4))){// if we are in attack phase and we've reached envelope >4000 with drive= 4096, we must be at the end of attack phase
+                                                            // so switch to decay...
+      decay4 = true;                                         // set decay flag
+      drive4=sustain4;                                  // drive toward sustain level
+      alphaD=alpha2;                                         // and set 'time constant' alpha2 for decay phase
       }
 
 
@@ -411,11 +432,16 @@ lfo();
 if (lfodestbuff == 1){
 dacthing =round(((float)dacData/24576)*note1*14.89+ int(100*(float)muxC2/1023 - 50) +note1*14.89/2);
 dacthing2 =round(((float)dacData/24576)*note2*14.89+ int(100*(float)muxC2/1023 - 50) +note2*14.89/2);
+dacthing3 =round(((float)dacData/24576)*note3*14.89+ int(100*(float)muxC2/1023 - 50) +note3*14.89/2);
+dacthing4 =round(((float)dacData/24576)*note4*14.89+ int(100*(float)muxC2/1023 - 50) +note4*14.89/2);
+
 
 }
 else {
 dacthing =round(note1*14.89 + int(100*(float)muxC2/1023 - 50));
 dacthing2 =round(note2*14.89 + int(100*(float)muxC2/1023 - 50));
+dacthing3 =round(note3*14.89 + int(100*(float)muxC2/1023 - 50));
+dacthing4 =round(note4*14.89 + int(100*(float)muxC2/1023 - 50));
 }
 if (muxC0<100) {
 digitalWrite(5, HIGH);
@@ -438,7 +464,7 @@ digitalWrite(8, HIGH);
 mux();
 envelopee();
 envelopeeF();
-Serial.println(envelope2);
+Serial.println(envelope3);
   //  waveform1.frequency(freq1);
 //dacWrite1(dacthing, 0);
 //dacWrite1(430, 1);

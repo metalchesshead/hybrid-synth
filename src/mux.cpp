@@ -17,7 +17,8 @@ digitalWrite(1, HIGH); //CV_INH
 digitalWrite(2, LOW); //A
 digitalWrite(3, LOW); //B
 digitalWrite(4, LOW); //C
-dacWrite1(2700-envelope, 0);
+dacWrite1(2700-envelope, 0);//vca1_cv
+dacWrite1(2700-envelope3, 1);//vca3_cv
 dacWrite2(dacthing, 0); //vco1_cv
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -35,6 +36,7 @@ if (lfodestbuff ==2){
     dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 0); //vcf1_cv
 }else {
 dacWrite1(0.5*envelopeF + 1.5*muxB0, 0); //vcf1_cv
+dacWrite1(1000 + 1.5*muxB0, 1);
 }
 dacWrite2(dacthing2, 0); //vco2_cv
 delayMicroseconds(5);
@@ -50,6 +52,7 @@ digitalWrite(2, LOW); //A
 digitalWrite(3, HIGH); //B
 digitalWrite(4, LOW); //C
 dacWrite1(muxB1 * 4, 0); //res1+cv
+dacWrite2(dacthing3, 0); //vco3_cv
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
 muxA2 = analogRead(17);
@@ -62,7 +65,7 @@ digitalWrite(2, HIGH); //A
 digitalWrite(3, HIGH); //B
 digitalWrite(4, LOW); //C
 dacWrite1(1500, 0); //pwm
-
+dacWrite2(dacthing4, 0); //vco3_cv
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
 muxA3 = analogRead(17);
@@ -75,6 +78,7 @@ digitalWrite(2, LOW); //A
 digitalWrite(3, LOW); //B
 digitalWrite(4, HIGH); //C
 dacWrite1(2700 - envelope2, 0); //vca2cv???
+dacWrite1(2700- envelope4, 1); //vca4cv???
 dacWrite2(430, 0); //vco1_offset
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -86,11 +90,15 @@ digitalWrite(1, HIGH); //CV_INH
 digitalWrite(2, HIGH); //A
 digitalWrite(3, LOW); //B
 digitalWrite(4, HIGH); //C
+		       //
+dacWrite2(430, 0); //vco2_offset
 if (lfodestbuff ==2){
     Serial.println(dacData);
     dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 0); //vcf1_cv
 }else {
 dacWrite1(0.5*envelopeF + 1.5*muxB0, 0); //vcf1_cv
+
+dacWrite1(1000 + 1.5*muxB0, 1);
 }
 dacWrite2(434, 0); //vco_2 offset??
 //dacWrite2(430, 0); 
@@ -105,7 +113,7 @@ digitalWrite(2, LOW); //A
 digitalWrite(3, HIGH); //B
 digitalWrite(4, HIGH); //C
 //dacWrite1(0, 0);
-//dacWrite2(430, 0); 
+dacWrite2(430, 0); 
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
 muxA6 = analogRead(17);
@@ -150,12 +158,7 @@ else if (movebuff==1 && millis() - timethngy > 500) {
 if ((muxA1> A1old+15) || muxA1<A1old-15) {
     timethngy = millis();
     ismoving = true;
-    if (movebuff ==0){
-		while (!oledClearDMA())
-		{
-		}
-        movebuff = 1;
-    }
+
     
     sprintf(bufferthing, "%4d", muxA1);
     //dmaPrint(bufferthing, 0, 0);
