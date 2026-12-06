@@ -6,9 +6,19 @@ byte v = 1, w = 1;
 
 void myNoteOn(byte channel, byte note, byte velocity) {
   
-  Serial.println(note);
-  Serial.println("hi");
- 
+
+int voiceToUse = 0;
+
+// 1. Find the first inactive voice
+if (note1 == 0) voiceToUse = 1;
+else if (note2 == 0) voiceToUse = 2;
+else if (note3 == 0) voiceToUse = 3;
+else if (note4 == 0) voiceToUse = 4;
+else {
+  // 2. All 4 voices are held: steal the next voice in round-robin order
+  v = (v % 4) + 1;
+  voiceToUse = v;
+} 
   //freq = 440.00*(pow(2,((note-69.00)/12.00)));
   
 
@@ -17,7 +27,7 @@ void myNoteOn(byte channel, byte note, byte velocity) {
    
 v = 1;
   }
-  switch (v) {
+  switch (voiceToUse) {
     case 1:
     velocity1 = velocity;
     note1 = note; //'- 1;
@@ -101,7 +111,27 @@ decay4 = false;
   
 void myNoteOff(byte channel, byte note, byte velocity) {
     //digitalWrite(2, LOW);
-  w = w +1;
+if (note1 == note) {
+  note1 = 0; // Mark voice as free (use 255 if MIDI note 0 is needed)
+  drive = 0;
+  alpha = alpha3;
+  tempamp = 0;
+  driveF = 0;
+  alphaF = alpha3F;
+} else if (note2 == note) {
+  note2 = 0;
+  drive2 = 0;
+  alphaB = alpha3;
+} else if (note3 == note) {
+  note3 = 0;
+  drive3 = 0;
+  alphaC = alpha3;
+} else if (note4 == note) {
+  note4 = 0;
+  drive4 = 0;
+  alphaD = alpha3;
+}
+	w = w +1;
   if (w>4) {
     w=1;
   }
