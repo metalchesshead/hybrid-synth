@@ -332,7 +332,6 @@ lu67[j] = uartdata[j];
 
   //eepromwrite(0, eedata, 256);
   iprev = 0;
-  oledClearDMA();
   drawcurrentwave(lu67, lutSaw);
 }  
 }
@@ -442,8 +441,8 @@ dacthing4 =round(((float)dacData/24576)*note4*14.89+ int(100*(float)muxC2/1023 -
 }
 else {
 dacthing =round(note1*15 + int(100*(float)muxC2/1023 - 50));
-dacthing2 =round(note2*15.5 + int(100*(float)muxC2/1023 - 50));
-dacthing3 =round(note3*14.83 + int(100*(float)muxC2/1023 - 50) + 2);
+dacthing2 =round(note2*15.3 + int(100*(float)muxC2/1023 - 50));
+dacthing3 =round(note3*14.83 + int(100*(float)muxC2/1023 - 50));
 dacthing4 =round(note4*14.89 + int(100*(float)muxC2/1023 - 50) + 1);
 }
 if (muxC0<100) {
