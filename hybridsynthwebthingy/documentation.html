@@ -7,7 +7,19 @@
 </p>
 </section>
 <section>
-	<h2></h2>
+	<h2>Web Application</h2>
+	<p>The web application is written in Javascript, and relies on the Chrome Serial API. Support from other browsers is not guaranteed. When the wave shape is drawn, points are read arbitrarily and saved into an array. These points are then interpolated to fit into the 256 value array that the Teensy Audio Library requires.</p>
+	<p>The MCP221A USB/UART interface was used on the receiving end. It was necessary to increase the buffer size on the Teensy to ensure that the entire array could be read. After the entire array is saved into the memory, it is written into an EEPROM location of the Teensy, which is read from upon booting   </p>
+
 </section>
+<section>
+	<h2>Analog</h2>
+	<p>This device features 4 analog VCOs, VCFs, abd VCAs (one per each voice). The chips of choice were Sound Semiconductors SSI2131, SSI2144 and SSI216. Control voltages are supplied using the MCP4922 DAC. In order to minimize cost, the control voltages are multiplexed using 8 to 1 muxes. due to the latency of the DAC, it is ncecessary to temporarily deactivate the mux using the inhibit pin until the DAC is at the correct voltage</p>
+</section>
+<section>
+	<h2>Digital</h2>
+	<p>The Teensy Audio Library was used for the digital oscillators as well as the noise oscillator. More specifically, the "arbitrary waveform" function enables the digital oscillators to take the shape of the custom LUT. A state machine is used for the polyphony, which is implemented as a switch statement. </p>
+	<p>The envelope generator is uses a differential state equation that is a function of a value "alpha" deterimed by the ADSR inputs along with a "drive" value. When a note is pressed the drive is set to an value determined by the sustain and note velocity</p>
+	</section>
 
 	</body>
