@@ -24,5 +24,8 @@
 	<p>The low frequency oscillator uses a direct di gital synthesis implementation that is external to the teensy audio library. This is because delays in the microsecond range which has minimal effect on modulation performance, and therefore high performance features of the Teensy Audio Library like DMA are not necessary. The LFO reads values from a lookup table, and the 16 bit values scaled in such a way that modulates the destination by a desirable amount. The phase accumulation is a 32 bit number, where the 8 most significant bits point to the location of the LUT. This enables the index to increment every time the phase accumulation reaches 2^24, the rate at which phase acdumulation counts is determined by thetuning word, which determined by the frequency. When thephase accumulation reaches 2^32, it wraps around back to zero, initiating another cycle of the wave</p>
 
 	</section>
-
+	<section>
+		<h2>Display<h2>
+				<p>The display used is a SSD1306 OLED Display, which communicates with the Teensy via I2C. It was necessary for the DMA 	</p>
+	</section>
 	</body>
