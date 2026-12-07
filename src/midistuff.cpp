@@ -22,8 +22,9 @@ v = 1;
     case 1:
     velocity1 = velocity;
     note1 = note; //'- 1;
+	digienv = true;
     //freq1 = 440.00*(pow(2,(((note-12+60.00)-69.00)/12.00)));
-    freq1 = 440.00*(pow(2,(((note-24+60.00)-69.00)/12.00)));
+    freq1 = 440.00*(pow(2,(((note1-24+60.00)-69.00)/12.00)));
     tempamp = 0.9;
     //Serial.println(round(freq1));
     //Serial.println(velocity);
@@ -43,9 +44,10 @@ v = 1;
     case 2:
     velocity2 = velocity;
     note2 = note; //'- 1;
+	digienv2 = true;
     //freq1 = 440.00*(pow(2,(((note-12+60.00)-69.00)/12.00)));
-    freq2 = 440.00*(pow(2,(((note-24+60.00)-69.00)/12.00)));
-    //tempamp = 0.9;
+    freq2 = 440.00*(pow(2,(((note2-24+60.00)-69.00)/12.00)));
+    //tempamp = 0.3;
     //Serial.println(round(freq1));
     //Serial.println(velocity);
     
@@ -55,34 +57,33 @@ v = 1;
 drive2=(21*velocity2);
     alphaB=alpha1; 
     decay2 = false;
- /*   driveF=(2701);
-    alphaF=alpha1F; 
-    decayF = false; */
+    driveF2=(2701);
+    alphaFB=alpha1F; 
+    decayF2 = false; 
     break;
     case 3:
     velocity3 = velocity;
     note3 = note; //'- 1;
+	digienv3 = true;
     //freq1 = 440.00*(pow(2,(((note-12+60.00)-69.00)/12.00)));
-    freq3 = 440.00*(pow(2,(((note-24+60.00)-69.00)/12.00)));
-    //tempamp = 0.9;
-    //Serial.println(round(freq1));
-    //Serial.println(velocity);
-    
+    freq3 = 440.00*(pow(2,(((note3-24+60.00)-69.00)/12.00)));
+       
 
 
     //drive=2701;
 drive3=(21*velocity3);
     alphaC=alpha1; 
     decay3 = false;
- /*   driveF=(2701);
-    alphaF=alpha1F; 
-    decayF = false; */
+    driveF3=(2701);
+    alphaFC=alpha1F; 
+    decayF3 = false; 
     break;
     case 4:
     velocity4 = velocity;
     note4 = note; //'- 1;
+	digienv4 = true;
     //freq1 = 440.00*(pow(2,(((note-12+60.00)-69.00)/12.00)));
-    freq4 = 440.00*(pow(2,(((note-24+60.00)-69.00)/12.00)));
+    freq4 = 440.00*(pow(2,(((note4-24+60.00)-69.00)/12.00)));
     //tempamp = 0.9;
     //Serial.println(round(freq1));
     //Serial.println(velocity);
@@ -93,11 +94,12 @@ drive3=(21*velocity3);
 drive4=(21*velocity4);
     alphaD=alpha1; 
 decay4 = false;
- /*   driveF=(2701);
-    alphaF=alpha1F; 
-    decayF = false; */
+    driveF4=(2701);
+    alphaFD=alpha1F; 
+    decayF4 = false; 
     break;
   }
+  
 }
   
 void myNoteOff(byte channel, byte note, byte velocity) {
@@ -110,6 +112,7 @@ void myNoteOff(byte channel, byte note, byte velocity) {
    
     case 1:
     //freq1 = 0;
+    digienv = false;
         drive=0;                              // drive towards zero
     alpha=alpha3;                         // set 'time constant' alpha3 for release phase
    
@@ -122,37 +125,38 @@ void myNoteOff(byte channel, byte note, byte velocity) {
 
     case 2:
     //freq1 = 0;
+    digienv2 = false;
         drive2=0;                              // drive towards zero
     alphaB=alpha3;                         // set 'time constant' alpha3 for release phase
    
- /*   tempamp = 0;
 
-        driveF=0;                              // drive towards zero
-    alphaF=alpha3F;   */   
+        driveF2=0;                              // drive towards zero
+    alphaFB=alpha2F;  
     
     break;
 
     case 3:
     //freq1 = 0;
+    digienv3 = false;
         drive3=0;                              // drive towards zero
     alphaC=alpha3;                         // set 'time constant' alpha3 for release phase
    
- /*   tempamp = 0;
 
-        driveF=0;                              // drive towards zero
-    alphaF=alpha3F;   */   
+        driveF3=0;                              // drive towards zero
+    alphaFC=alpha3F; 
     
     break;
 
     case 4:
     //freq1 = 0;
-        drive4=0;                              // drive towards zero
+        drive4=0;  
+	digienv4 = false;
+	// drive towards zero
     alphaD=alpha3;                         // set 'time constant' alpha3 for release phase
    
- /*   tempamp = 0;
 
-        driveF=0;                              // drive towards zero
-    alphaF=alpha3F;   */   
+        driveF4=0;                              // drive towards zero
+    alphaFD=alpha3F;    
     
     break;
   }

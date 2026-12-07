@@ -17,8 +17,8 @@ digitalWrite(1, HIGH); //CV_INH
 digitalWrite(2, LOW); //A
 digitalWrite(3, LOW); //B
 digitalWrite(4, LOW); //C
-dacWrite1(2700-envelope, 0);//vca1_cv
-dacWrite1(2700-envelope3, 1);//vca3_cv
+dacWrite1(2700- envelope, 0);//vca1_cv
+dacWrite1(2700- envelope3, 1);//vca3_cv
 dacWrite2(dacthing, 0); //vco1_cv
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -34,9 +34,11 @@ digitalWrite(4, LOW); //C
 if (lfodestbuff ==2){
     Serial.println(dacData);
     dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 0); //vcf1_cv
+
+    dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 1); //vcf1_cv
 }else {
 dacWrite1(0.5*envelopeF + 1.5*muxB0, 0); //vcf1_cv
-dacWrite1(1000 + 1.5*muxB0, 1);
+dacWrite1(0.5*envelopeF3 + 1.5*muxB0 - 100, 1); //vcf3_cv
 }
 dacWrite2(dacthing2, 0); //vco2_cv
 delayMicroseconds(5);
@@ -52,6 +54,7 @@ digitalWrite(2, LOW); //A
 digitalWrite(3, HIGH); //B
 digitalWrite(4, LOW); //C
 dacWrite1(muxB1 * 4, 0); //res1+cv
+//dacWrite1(muxB1 * 4, 1); //res3+cv
 dacWrite2(dacthing3, 0); //vco3_cv
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -78,7 +81,7 @@ digitalWrite(2, LOW); //A
 digitalWrite(3, LOW); //B
 digitalWrite(4, HIGH); //C
 dacWrite1(2700 - envelope2, 0); //vca2cv???
-dacWrite1(2700- envelope4, 1); //vca4cv???
+dacWrite1(2700 - envelope4, 1); //vca4cv???
 dacWrite2(429, 0); //vco1_offset
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -94,10 +97,11 @@ digitalWrite(4, HIGH); //C
 if (lfodestbuff ==2){
     Serial.println(dacData);
     dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 0); //vcf1_cv
-}else {
-dacWrite1(0.5*envelopeF + 1.5*muxB0, 0); //vcf1_cv
 
-dacWrite1(1000 + 1.5*muxB0, 1);
+    dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 1); //vcf1_cv
+}else {
+dacWrite1(0.5*envelopeF2 + 1.5*muxB0, 0); //vcf2_cv
+dacWrite1(0.5*envelopeF4 + 1.5*muxB0, 1); //vcf4_cv
 }
 dacWrite2(415, 0); //vco_2 offset
 //dacWrite2(430, 0); 
@@ -113,6 +117,8 @@ digitalWrite(3, HIGH); //B
 digitalWrite(4, HIGH); //C
 //dacWrite1(0, 0);
 dacWrite2(426, 0); //vco_3 offset 
+dacWrite1(muxB1 * 4, 0); //res2+cv
+dacWrite1(muxB1 * 4, 1); //res4+cv
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
 muxA6 = analogRead(17);

@@ -133,7 +133,10 @@ drawcurrentwave(lu67, lutSaw);
   waveform1.begin(WAVEFORM_ARBITRARY);
   waveform2.arbitraryWaveform(lu67, 1000);
   waveform2.begin(WAVEFORM_ARBITRARY);
-	
+	  waveform3.arbitraryWaveform(lu67, 1000);
+  waveform3.begin(WAVEFORM_ARBITRARY);
+  waveform4.arbitraryWaveform(lu67, 1000);
+  waveform4.begin(WAVEFORM_ARBITRARY);
 
   MIDI.setHandleNoteOn(myNoteOn);
   MIDI.setHandleNoteOff(myNoteOff);
@@ -164,6 +167,7 @@ drawcurrentwave(lu67, lutSaw);
 //drawcurrentwave(lu67, lut);
 
 }
+
 
 
 void envelopee() {
@@ -267,12 +271,10 @@ void envelopeeF() {
 //   alphaA2=sqrt(alphaA2); 
   
  //CV2=mux2A;                     // get the (integer) sustain level
- CV2F = round((driveF/1023))*muxA6 + 610;
-  sustainF=CV2F;
-//   sustainA=CV2<<2;
-
-
-
+ sustainF = round((driveF/1023))*muxA6 + 610;
+ sustainF2 =  round((driveF2/1023))*muxA6 + 610;
+ sustainF3 =  round((driveF3/1023))*muxA6 + 610;
+ sustainF4 =  round((driveF4/1023))*muxA6 + 610;
   //CV3=analogRead(3);                     // get the release pole location (potentially closer to 1.0)
   CV3F = muxA7;
   alpha3F=0.99999*cos((1023-CV3F)/795);
@@ -281,18 +283,50 @@ void envelopeeF() {
 //   alphaA3=0.99999*cos((1023-CV3)/795);
 //   alphaA3=sqrt(alphaA3);
 envelopeF= ((1.0-alphaF)*driveF+alphaF*envelopeF);
+envelopeF2= ((1.0-alphaFB)*driveF2+alphaFB*envelopeF2);
+envelopeF3= ((1.0-alphaFC)*driveF3+alphaFC*envelopeF3);
+envelopeF4= ((1.0-alphaFD)*driveF4+alphaFD*envelopeF4);
+//dacWrite2(round(2700-envelope));
 //dacWrite2(round(2700-envelope));
 if (envelopeF<4.0) {
   envelopeF = 0.0;
 }
 
+if (envelopeF2<4.0) {
+  envelopeF2 = 0.0;
+}
+
+if (envelopeF3<4.0) {
+  envelopeF3 = 0.0;
+}
+
+if (envelopeF4<4.0) {
+  envelopeF4 = 0.0;
+}
 if(decayF == false && ((envelopeF>=(driveF-3) && driveF==2701))){// if we are in attack phase and we've reached envelope >4000 with drive= 4096, we must be at the end of attack phase
                                                             // so switch to decay...
       decayF = true;                                         // set decay flag
       driveF=sustainF;                                  // drive toward sustain level
       alphaF=alpha2F;                                         // and set 'time constant' alpha2 for decay phase
       }
-
+if(decayF2 == false && ((envelopeF2>=(driveF2-3) && driveF2==2701))){// if we are in attack phase and we've reached envelope >4000 with drive= 4096, we must be at the end of attack phase
+                                                            // so switch to decay...
+      decayF2 = true;                                         // set decay flag
+      driveF2=sustainF2;                                  // drive toward sustain level
+      alphaFB=alpha2F;                                         // and set 'time constant' alpha2 for decay phase
+      }
+if(decayF3 == false && ((envelopeF3>=(driveF3-3) && driveF3==2701))){// if we are in attack phase and we've reached envelope >4000 with drive= 4096, we must be at the end of attack phase
+                                                            // so switch to decay...
+      decayF3 = true;                                         // set decay flag
+      driveF3=sustainF3;                                  // drive toward sustain level
+      alphaFC=alpha2F;                                         // and set 'time constant' alpha2 for decay phase
+      }
+if(decayF4 == false && ((envelopeF4>=(driveF4-3) && driveF4==2701))){// if we are in attack phase and we've reached envelope >4000 with drive= 4096, we must be at the end of attack phase
+                                                            // so switch to decay...
+      decayF4 = true;                                         // set decay flag
+      driveF4=sustainF4;                                  // drive toward sustain level
+      alphaFD=alpha2F;                                         // and set 'time constant' alpha2 for decay phase
+      }
 }
 
 void serialstuffs() {
@@ -339,12 +373,39 @@ lu67[j] = uartdata[j];
   waveform1.begin(WAVEFORM_ARBITRARY);
   waveform2.arbitraryWaveform(lu67, 1000);
   waveform2.begin(WAVEFORM_ARBITRARY);
+  waveform3.arbitraryWaveform(lu67, 1000);
+  waveform3.begin(WAVEFORM_ARBITRARY);
+  waveform4.arbitraryWaveform(lu67, 1000);
+  waveform4.begin(WAVEFORM_ARBITRARY);
 
   //eepromwrite(0, eedata, 256);
   iprev = 0;
   drawcurrentwave(lu67, lutSaw);
 }  
 }
+void digienvelopes() {
+	if (digienv == true) {
+		waveform1.amplitude(0.9);
+	}else {
+		waveform1.amplitude(0);
+	}
+	if (digienv2 == true) {
+		waveform2.amplitude(0.9);
+	}else {
+		waveform2.amplitude(0);
+	}
+	if (digienv3 == true) {
+		waveform3.amplitude(0.9);
+	}else {
+		waveform3.amplitude(0);
+	}
+	if (digienv4 == true) {
+		waveform4.amplitude(0.9);
+	}else {
+		waveform4.amplitude(0);
+	}
+}
+
 
 void loop() {
 updateFrameDMA();
@@ -423,19 +484,26 @@ else if (muxB2==0 && lfodestbuff==2 && millis() -lfodestbuff_mill1>500) {
 }
 // lastbuff = lfodestbuff;
   serialstuffs();
-  if (muxC1<100) {
+/*  if (muxC1<100) {
 waveform1.amplitude(0);
 waveform2.amplitude(0);
+waveform3.amplitude(0);
+waveform4.amplitude(0);
 
 }
 else {
 waveform1.amplitude(0.9);
 waveform2.amplitude(0.9);
-}
+waveform3.amplitude(0.9);
+waveform4.amplitude(0.9);
+}*/
       
    waveform1.frequency(freq1);
    waveform2.frequency(freq2);
-while(MIDI.read()){};
+waveform3.frequency(freq3);
+   waveform4.frequency(freq4);
+
+   while(MIDI.read()){};
 lfo();
 
 if (lfodestbuff == 1){
@@ -473,7 +541,8 @@ digitalWrite(8, HIGH);
 mux();
 envelopee();
 envelopeeF();
-Serial.println(envelope3);
+digienvelopes(); 
+Serial.println(envelopeF3);
   //  waveform1.frequency(freq1);
 //dacWrite1(dacthing, 0);
 //dacWrite1(430, 1);

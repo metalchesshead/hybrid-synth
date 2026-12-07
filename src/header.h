@@ -62,6 +62,8 @@ inline float freq1, freq2, freq3, freq4;
 
 inline float tempamp = 0.0;
 
+inline bool digienv, digienv2, digienv3, digienv4;
+
 extern void drawwave();
                     // target output frequency (Hz)
 
