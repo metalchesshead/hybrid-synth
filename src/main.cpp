@@ -384,6 +384,7 @@ lu67[j] = uartdata[j];
 }  
 }
 void digienvelopes() {
+	if (muxC1>100) {
 /*	if (digienv == true) {
 		waveform1.amplitude(0.9);
 	}else {
@@ -408,6 +409,7 @@ waveform1.amplitude(3*envelope/1000);
 waveform2.amplitude(3*envelope2/1000);
 waveform3.amplitude(3*envelope3/1000);
 waveform4.amplitude(3*envelope4/1000);
+	}
 }
 
 
