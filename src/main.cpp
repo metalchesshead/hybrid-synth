@@ -99,8 +99,8 @@ for (int i=0; i<20; i++) {
 c3avg = c3avg + muxC3;
 }
 c3avg = c3avg/20;
-//return int(100*(float)c3avg/1023);
-return 50;
+return int(100*(float)c3avg/1023);
+//return 50;
 }
 
 void setup() {

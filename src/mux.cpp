@@ -35,11 +35,11 @@ if (lfodestbuff ==2){
     Serial.println(dacData);
     dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 0); //vcf1_cv
 
-    dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 1); //vcf1_cv
 }else {
-dacWrite1(0.5*envelopeF + 1.5*muxB0, 0); //vcf1_cv
-dacWrite1(0.5*envelopeF3 + 1.5*muxB0 - 100, 1); //vcf3_cv
+dacWrite1(0.25*envelopeF + 1.5*muxB0, 0); //vcf1_cv
 }
+
+dacWrite1(muxB1 * 4, 1); //res3+cv
 dacWrite2(dacthing2, 0); //vco2_cv
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -54,7 +54,13 @@ digitalWrite(2, LOW); //A
 digitalWrite(3, HIGH); //B
 digitalWrite(4, LOW); //C
 dacWrite1(muxB1 * 4, 0); //res1+cv
-//dacWrite1(muxB1 * 4, 1); //res3+cv
+if (lfodestbuff ==2){
+
+    dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 1); //vcf3_cv
+}
+else {
+dacWrite1(0.25*envelopeF3 + 1.5*muxB0, 1); //vcf3_cv
+}
 dacWrite2(dacthing3, 0); //vco3_cv
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -96,12 +102,12 @@ digitalWrite(4, HIGH); //C
 		       //
 if (lfodestbuff ==2){
     Serial.println(dacData);
-    dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 0); //vcf1_cv
+    dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 0); //vcf2_cv
 
-    dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 1); //vcf1_cv
+    dacWrite1(500+ int((dacData/50)+ 1.5*muxB0), 1); //vcf4_cv
 }else {
-dacWrite1(0.5*envelopeF2 + 1.5*muxB0, 0); //vcf2_cv
-dacWrite1(0.5*envelopeF4 + 1.5*muxB0, 1); //vcf4_cv
+dacWrite1(0.25*envelopeF2 + 1.5*muxB0, 0); //vcf2_cv
+dacWrite1(0.25*envelopeF4 + 1.5*muxB0, 1); //vcf4_cv
 }
 dacWrite2(415, 0); //vco_2 offset
 //dacWrite2(430, 0); 
