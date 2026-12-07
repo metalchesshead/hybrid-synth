@@ -197,7 +197,7 @@ sustain4 = round((drive4/1023))*muxA2 + 610;
   CV3 = muxA3;
   alpha3=0.99999*cos((1023-CV3)/795);
   alpha3=sqrt(alpha3);
-
+Serial.println(muxA3);
 //   alphaA3=0.99999*cos((1023-CV3)/795);
 //   alphaA3=sqrt(alphaA3);
 envelope= ((1.0-alpha)*drive+alpha*envelope);
@@ -474,7 +474,7 @@ digitalWrite(8, HIGH);
 mux();
 envelopee();
 envelopeeF();
-Serial.println(envelope3);
+//Serial.println(envelope3);
   //  waveform1.frequency(freq1);
 //dacWrite1(dacthing, 0);
 //dacWrite1(430, 1);
