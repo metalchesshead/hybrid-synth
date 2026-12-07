@@ -12,4 +12,22 @@ body {
   background: black;
   cursor: crosshair;
 }
+.image-row {
+  display: flex;
+  gap: 15px; /* Adds clean spacing between the images */
+}
 
+.image-row img {
+  width: 50%; /* Makes each image take up half the container (adjust as needed) */
+  height: auto; /* Keeps the image proportions from stretching */
+  object-fit: cover; /* Ensures images crop neatly if you set a fixed height */
+  margin: 0 auto;
+}
+@media (max-width: 600px) {
+  .image-row {
+    flex-direction: column;
+  }
+  .image-row img {
+    width: 100%;
+  }
+}
