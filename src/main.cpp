@@ -93,6 +93,16 @@ uint8_t numBits(uint32_t num) {
   dacData = (lfothingy[phIncLFO] >> 1);
 }
 
+int vcoDetuneSmooth() {
+	int c3avg = 0;
+for (int i=0; i<20; i++) {
+c3avg = c3avg + muxC3;
+}
+c3avg = c3avg/20;
+//return int(100*(float)c3avg/1023);
+return 0;
+}
+
 void setup() {
     // Wire.setClock(1000000);
     // Wire.begin();
@@ -335,6 +345,7 @@ lu67[j] = uartdata[j];
   drawcurrentwave(lu67, lutSaw);
 }  
 }
+
 void loop() {
 updateFrameDMA();
   digitalWrite(9, LOW);
@@ -375,6 +386,10 @@ updateFrameDMA();
 
 
 		while (dmaI2CComplete() == DMA_BUSY) {
+			if (millis() > (clrdly +1000)) {
+			oledInitDMA();
+			}
+
 }
                     if (muxC0<100) {
 drawcurrentwave(lu67, lu67);
@@ -440,10 +455,10 @@ dacthing4 =round(((float)dacData/24576)*note4*14.89+ int(100*(float)muxC2/1023 -
 
 }
 else {
-dacthing =round(note1*15 + int(100*(float)muxC2/1023 - 50));
-dacthing2 =round(note2*15.3 + int(100*(float)muxC2/1023 - 50));
-dacthing3 =round(note3*14.83 + int(100*(float)muxC2/1023 - 50));
-dacthing4 =round(note4*14.89 + int(100*(float)muxC2/1023 - 50) + 1);
+dacthing =round(note1*15 + vcoDetuneSmooth() - 50);
+dacthing2 =round(note2*15.3 + vcoDetuneSmooth() - 50);
+dacthing3 =round(note3*14.83 + vcoDetuneSmooth() - 50);
+dacthing4 =round(note4*14.89 + vcoDetuneSmooth() - 50) + 1;
 }
 if (muxC0<100) {
 digitalWrite(5, HIGH);

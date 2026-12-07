@@ -259,6 +259,7 @@ if ((muxC2> C2old+15) || (muxC2<C2old-15)) {
     drawTextBuffer(bufferthing, 0, 0);
     Serial.println(bufferthing);
      C2old = muxC2;
+     movebuff = 1;
 }
 else if ((movebuff ==1) && (millis() - timethngy >500)) {
     ismoving = false;
