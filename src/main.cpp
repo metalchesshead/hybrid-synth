@@ -384,9 +384,9 @@ updateFrameDMA();
 			resetDisplayDMA();
 			break;
 			}*/
-
-}
 movebuff = 0;
+}
+
                     if (muxC0<100) {
 drawcurrentwave(lu67, lu67);
 }
@@ -440,10 +440,10 @@ MIDI.read();
 lfo();
 
 if (lfodestbuff == 1){
-dacthing =round(((float)dacData/24576)*note1*14.89+ int(100*(float)muxC2/1023 - 50) +note1*14.89/2);
-dacthing2 =round(((float)dacData/24576)*note2*14.89+ int(100*(float)muxC2/1023 - 50) +note2*14.89/2);
-dacthing3 =round(((float)dacData/24576)*note3*14.89+ int(100*(float)muxC2/1023 - 50) +note3*14.89/2);
-dacthing4 =round(((float)dacData/24576)*note4*14.89+ int(100*(float)muxC2/1023 - 50) +note4*14.89/2);
+dacthing =round(((float)dacData/24576)*note1*15+ int(100*(float)muxC2/1023 - 50) +note1*15);
+dacthing2 =round(((float)dacData/24576)*note2*15.5+ int(100*(float)muxC2/1023 - 50) +note2*15.5/2);
+dacthing3 =round(((float)dacData/24576)*note3*14.83+ int(100*(float)muxC2/1023 - 50) +note3*14.83/2);
+dacthing4 =round(((float)dacData/24576)*note4*14.89+ int(100*(float)muxC2/1023 - 50) +note4*14.89/2 +1 );
 
 
 }

@@ -17,7 +17,7 @@ int voiceToUse = 0;
 //else {
   // 2. All 4 voices are held: steal the next voice in round-robin order
 //  v = (v % 4) + 1;
-//  voiceToUse = v;
+  //voiceToUse = v;
 //} 
   //freq = 440.00*(pow(2,((note-69.00)/12.00)));
   
@@ -111,7 +111,7 @@ decay4 = false;
   
 void myNoteOff(byte channel, byte note, byte velocity) {
     //digitalWrite(2, LOW);
-if (note1 == note) {
+/*if (note1 == note) {
   note1 = 0; // Mark voice as free (use 255 if MIDI note 0 is needed)
   drive = 0;
   alpha = alpha3;
@@ -130,7 +130,7 @@ if (note1 == note) {
   note4 = 0;
   drive4 = 0;
   alphaD = alpha3;
-}
+}*/
 	w = w +1;
   if (w>4) {
     w=1;
