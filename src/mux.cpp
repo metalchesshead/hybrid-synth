@@ -79,7 +79,7 @@ digitalWrite(3, LOW); //B
 digitalWrite(4, HIGH); //C
 dacWrite1(2700 - envelope2, 0); //vca2cv???
 dacWrite1(2700- envelope4, 1); //vca4cv???
-dacWrite2(431, 0); //vco1_offset
+dacWrite2(429, 0); //vco1_offset
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
 muxA4 = analogRead(17);
@@ -99,7 +99,7 @@ dacWrite1(0.5*envelopeF + 1.5*muxB0, 0); //vcf1_cv
 
 dacWrite1(1000 + 1.5*muxB0, 1);
 }
-dacWrite2(430, 0); //vco_2 offset
+dacWrite2(415, 0); //vco_2 offset
 //dacWrite2(430, 0); 
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
@@ -112,7 +112,7 @@ digitalWrite(2, LOW); //A
 digitalWrite(3, HIGH); //B
 digitalWrite(4, HIGH); //C
 //dacWrite1(0, 0);
-dacWrite2(427, 0); //vco_3 offset 
+dacWrite2(426, 0); //vco_3 offset 
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
 muxA6 = analogRead(17);
@@ -125,7 +125,7 @@ digitalWrite(2, HIGH); //A
 digitalWrite(3, HIGH); //B
 digitalWrite(4, HIGH); //C
 //dacWrite1(0, 0);
-dacWrite2(430, 0); //vco_4 offset
+dacWrite2(429, 0); //vco_4 offset
 delayMicroseconds(5);
 digitalWrite(1, LOW); //CV_INH
 muxA7 = analogRead(17);
@@ -170,6 +170,9 @@ else if ((movebuff ==1) && (millis() - timethngy >500)) {
     ismoving = false;
 
 }
+else {
+	movebuff = 1;
+}
 if ((muxA2> A2old+10) || (muxA2<A2old-10)) {
     timethngy = millis();
     ismoving = true;
@@ -182,6 +185,9 @@ if ((muxA2> A2old+10) || (muxA2<A2old-10)) {
      else if ((movebuff ==1) && (millis() - timethngy >500)) {
     ismoving = false;
 
+}
+else {
+	movebuff = 1;
 }
 if ((muxA3> A3old+10) || (muxA3<A3old-10)) {
     timethngy = millis();
@@ -197,6 +203,9 @@ else if ((movebuff ==1) && (millis() - timethngy >500)) {
     ismoving = false;
 
 }
+else {
+	movebuff = 1;
+}
 if ((muxB0> B0old+10) || (muxB0<B0old-10)) {
     timethngy = millis();
     ismoving = true;
@@ -211,6 +220,9 @@ else if ((movebuff ==1) && (millis() - timethngy >500)) {
     ismoving = false;
 
 }
+else {
+	movebuff = 1;
+}
 if ((muxB1> B1old+15) ||( muxB1<B1old-15)) {
     timethngy = millis();
     ismoving = true;
@@ -222,6 +234,9 @@ if ((muxB1> B1old+15) ||( muxB1<B1old-15)) {
 else if ((movebuff ==1) && (millis() - timethngy >500)) {
     ismoving = false;
 
+}
+else {
+	movebuff = 1;
 }
 if ((muxC0> C0old+15) || (muxC0<C0old-15)) {
     timethngy = millis();
@@ -253,6 +268,9 @@ else if ((movebuff ==1) && (millis() - timethngy >500)) {
     ismoving = false;
 
 }
+else {
+	movebuff = 1;
+}
 
 if ((muxC2> C2old+15) || (muxC2<C2old-15)) {
     timethngy = millis();
@@ -268,7 +286,9 @@ else if ((movebuff ==1) && (millis() - timethngy >500)) {
     ismoving = false;
 
 }
-
+else {
+	movebuff = 1;
+}
 if ((muxC3> C3old+15) || (muxC3<C3old-15)) {
     timethngy = millis();
     ismoving = true;
@@ -283,5 +303,8 @@ if ((muxC3> C3old+15) || (muxC3<C3old-15)) {
 else if ((movebuff ==1) && (millis() - timethngy >500)) {
     ismoving = false;
 
+}
+else {
+	movebuff = 1;
 }
 }

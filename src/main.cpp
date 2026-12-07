@@ -100,7 +100,7 @@ c3avg = c3avg + muxC3;
 }
 c3avg = c3avg/20;
 //return int(100*(float)c3avg/1023);
-return 0;
+return 50;
 }
 
 void setup() {
@@ -449,7 +449,7 @@ dacthing4 =round(((float)dacData/24576)*note4*14.89+ int(100*(float)muxC2/1023 -
 }
 else {
 dacthing =round(note1*15 + vcoDetuneSmooth() - 50);
-dacthing2 =round(note2*15.3 + vcoDetuneSmooth() - 50);
+dacthing2 =round(note2*15.5 + vcoDetuneSmooth() - 50);
 dacthing3 =round(note3*14.83 + vcoDetuneSmooth() - 50);
 dacthing4 =round(note4*14.89 + vcoDetuneSmooth() - 50) + 1;
 }
