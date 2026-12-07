@@ -149,6 +149,9 @@ movebuff = 1;
 else if (movebuff==1 && millis() - timethngy > 500) {
     ismoving = false;
 }
+else {
+	movebuff = 1;
+}
 
 
 

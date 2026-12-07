@@ -34,5 +34,6 @@ void drawLineDMA(int x0, int y0, int x1, int y1, bool color = true);
 bool oledDisplayBufferDMA();
 bool updateFrameDMA();
 void drawTextBuffer(const char *str, uint8_t column, uint8_t page);
+ void resetDisplayDMA(void);
 
 #endif

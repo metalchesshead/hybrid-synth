@@ -372,25 +372,21 @@ updateFrameDMA();
     if (!ismoving) {
 
 	if (movebuff ==1) {
-	    if (clrdly == 0) {
-            clrdly = millis();
-        } 
-
-
-	if (!oledClearDMA() || (millis() > clrdly+1000)) {
-
-	movebuff = 0;
-}
+//	    if (clrdly == 0) {
+ //           clrdly = millis();
+ //       } 
 
 
 
 
-		while (dmaI2CComplete() == DMA_BUSY) {
+	/*	while (dmaI2CComplete() == DMA_BUSY) {
 			if (millis() > (clrdly +1000)) {
-			oledInitDMA();
-			}
+			resetDisplayDMA();
+			break;
+			}*/
 
 }
+movebuff = 0;
                     if (muxC0<100) {
 drawcurrentwave(lu67, lu67);
 }
@@ -408,10 +404,7 @@ else if (muxC0>=750) {
   //drawcurrentwave(lu67, lutTri);
 }
                 
-              }
-else {
-	clrdly = 0;
-}
+
   
   }
   

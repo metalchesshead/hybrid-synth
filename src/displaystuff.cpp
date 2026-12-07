@@ -713,7 +713,30 @@ void drawTextBuffer(const char *str, uint8_t column, uint8_t page)
 
     sendFrameDMA();
 }
+void resetDisplayDMA(void)
+{
+    // 1. Disable DMA channel and clear any pending completion/error flags
+    dma.disable();
+    dma.clearComplete();
+    dma.clearError();
 
+    // 2. Disable LPI2C1 DMA trigger and reset LPI2C1 master logic & FIFOs
+    LPI2C1_MDER = 0;
+    LPI2C1_MCR = LPI2C_MCR_RST | LPI2C_MCR_RTF | LPI2C_MCR_RRF;
+    delayMicroseconds(10);
+    LPI2C1_MCR = LPI2C_MCR_MEN; // Re-enable LPI2C1 master
+    LPI2C1_MSR = 0x1F00;        // Clear all sticky status/error flags (NDF, ALF, FEF, etc.)
+    LPI2C1_MIER = 0;            // Keep Wire interrupts disabled
+
+    // 3. Reset software state machines
+    i2cState = I2C_IDLE;
+    i2cFailed = false;
+    frameState = FRAME_IDLE;
+    framePage = 0;
+
+    // 4. Re-initialize the SSD1306 controller registers
+    oledInitDMA();
+}
 //   void attack() {
 //     display.clearDisplay();
 //     display.setCursor(0, 0);
