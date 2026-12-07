@@ -17,6 +17,7 @@ void myNoteOn(byte channel, byte note, byte velocity) {
    
 v = 1;
   }
+
   switch (v) {
     case 1:
     velocity1 = velocity;
@@ -154,6 +155,10 @@ void myNoteOff(byte channel, byte note, byte velocity) {
     alphaF=alpha3F;   */   
     
     break;
+  }
+  if (w>v) {
+	  w=0;
+	  v=0;
   }
    
 }

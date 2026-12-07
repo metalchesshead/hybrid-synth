@@ -28,13 +28,10 @@ extern bool ismoving;
 inline int muxC0, muxC1, muxC2, muxC3, muxC4, muxC5, muxC6, muxC7;
 
 inline int sustain, sustain2, sustain3, sustain4;
-inline int sustainF =0;
+inline int sustainF, sustainF2, sustainF3, sustainF4;
 
 inline float envelope, envelope2, envelope3, envelope4;
-inline float CV0 = 0.0;       // result of reads from potentiometers (yes - it will only be an int, but helps with the casting!)
-inline float CV1 = 0.0;
-inline int CV2 = 0;
-inline float CV3 = 0.0;
+inline float CV0, CV1, CV2, CV3;
 inline float alpha=0.7;
 inline float alphaB=0.7;
 inline float alphaC=0.7;
@@ -44,20 +41,22 @@ inline double alpha1=0.9;  // initial value for attack
 inline double alpha2=0.9;  // initial value for decay
 inline double alpha3=0.95; // initial value for release
 
-inline float envelopeF = 0.0;
-inline float CV0F = 0.0;       // result of reads from potentiometers (yes - it will only be an int, but helps with the casting!)
-inline float CV1F = 0.0;
-inline int CV2F = 0;
-inline float CV3F = 0.0;
+inline float envelopeF, envelopeF2, envelopeF3, envelopeF4;
+inline float CV0F, CV1F, CV2F, CV3F;
 inline float alphaF=0.7;
-inline int driveF = 0;
+inline float alphaFB=0.7;
+inline float alphaFC=0.7;
+inline float alphaFD=0.7;
+
+
+inline int driveF, driveF2, driveF3, driveF4;
 inline double alpha1F=0.9;  // initial value for attack
 inline double alpha2F=0.9;  // initial value for decay
 inline double alpha3F=0.95; // initial value for release
 
 
-inline boolean decay, decay2, decay3, decay4;
-inline boolean decayF = false;
+inline bool decay, decay2, decay3, decay4;
+inline bool decayF, decayF2, decayF3, decayF4;
 inline int velocity1, velocity2, velocity3, velocity4;
 inline float freq1, freq2, freq3, freq4;
 

@@ -197,7 +197,7 @@ sustain4 = round((drive4/1023))*muxA2 + 610;
   CV3 = muxA3;
   alpha3=0.99999*cos((1023-CV3)/795);
   alpha3=sqrt(alpha3);
-Serial.println(muxA3);
+
 //   alphaA3=0.99999*cos((1023-CV3)/795);
 //   alphaA3=sqrt(alphaA3);
 envelope= ((1.0-alpha)*drive+alpha*envelope);
@@ -384,9 +384,9 @@ updateFrameDMA();
 			resetDisplayDMA();
 			break;
 			}*/
-movebuff = 0;
-}
 
+}
+movebuff = 0;
                     if (muxC0<100) {
 drawcurrentwave(lu67, lu67);
 }
@@ -435,8 +435,7 @@ waveform2.amplitude(0.9);
       
    waveform1.frequency(freq1);
    waveform2.frequency(freq2);
-MIDI.read();
-   MIDI.read();
+while(MIDI.read()){};
 lfo();
 
 if (lfodestbuff == 1){
@@ -474,7 +473,7 @@ digitalWrite(8, HIGH);
 mux();
 envelopee();
 envelopeeF();
-//Serial.println(envelope3);
+Serial.println(envelope3);
   //  waveform1.frequency(freq1);
 //dacWrite1(dacthing, 0);
 //dacWrite1(430, 1);
